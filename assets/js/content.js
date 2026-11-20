@@ -47,6 +47,21 @@ window.CONTENT = {
   // Personal AI product projects: each has a PRD, a case study and the code
   projects: [
     {
+      title: "Safe to Bill?",
+      badge: "Personal project · Nov 2026",
+      sub: "A check before an urgent care claim goes out: does the visit note support the E/M level being billed? An LLM pulls out the decision-making elements with quotes, code checks every quote and applies the AMA table, and only claims that pass are billed. The rest go to a coder with the reason.",
+      stats: [
+        { num: "0 / 16", label: "auto-bills wrong in release run 1 (36 held-out notes): gate passed" },
+        { num: "12 / 12", label: "overcoded claims held before they went out, each with the note's own words" },
+        { num: "Gate failed", label: "on 24 fresh notes: 2 of 13 auto-bills wrong, with both readings agreeing on each mistake", warn: true }
+      ],
+      tags: ["LLM", "Healthcare RCM", "Medical coding", "Cited answers", "Evals", "FastAPI"],
+      caseStudy: "case-studies/safe-to-bill.html",
+      demo: "https://akshaykumardhar.github.io/Safe-to-Bill/",
+      prd: "https://github.com/AKSHAYKUMARDHAR/Safe-to-Bill/blob/main/docs/PRD.md",
+      github: "https://github.com/AKSHAYKUMARDHAR/Safe-to-Bill"
+    },
+    {
       title: "Ship or Kill",
       badge: "Personal project · Oct 2026",
       sub: "An A/B test readout that makes the call (roll out, iterate or kill) and shows its working. It checks the data before the results, refuses to call a test early, reads metrics per assigned user, and only passes a guardrail when the test rules out harm. Tested on 136 simulated couples-app experiments with known answers.",
@@ -228,16 +243,16 @@ window.CONTENT = {
 
   skills: [
     { group: "AI product", items: [
-      ["Evaluation design: golden sets, held-out sets, release bars", "Catalysk, UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent, Ship or Kill"],
+      ["Evaluation design: golden sets, held-out sets, release bars", "Catalysk, UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent, Ship or Kill, Safe to Bill"],
       ["Recall-first release gates", "RBI radar"],
-      ["Ablations and deterministic baselines", "RBI radar, metric-drop agent"],
-      ["Confidence gating and human-in-the-loop", "Catalysk, UPI agent"],
-      ["Abstention design: three-way verdicts, self-consistency", "Scam checker, policy explainer"],
-      ["Verified extraction: every answer quoted and checked in code", "Policy explainer, RBI radar"],
+      ["Ablations and deterministic baselines", "RBI radar, metric-drop agent, Safe to Bill"],
+      ["Confidence gating and human-in-the-loop", "Catalysk, UPI agent, Safe to Bill"],
+      ["Abstention design: three-way verdicts, self-consistency", "Scam checker, policy explainer, Safe to Bill"],
+      ["Verified extraction: every answer quoted and checked in code", "Policy explainer, RBI radar, Safe to Bill"],
       ["Model selection by bake-off", "Catalysk"],
       ["Agent guardrails and prompt-injection testing", "UPI agent, scam checker"],
-      ["Prompt design", "9fin, UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent"],
-      ["PRDs and success metrics", "UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent, Ship or Kill"],
+      ["Prompt design", "9fin, UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent, Safe to Bill"],
+      ["PRDs and success metrics", "UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent, Ship or Kill, Safe to Bill"],
       ["A/B test design with power analysis", "Scam checker, Ship or Kill"],
       ["Experiment readouts: sample ratio checks, non-inferiority guardrails, decision rules", "Ship or Kill"]
     ] },
@@ -249,25 +264,27 @@ window.CONTENT = {
       ["NLP text classification", "JamBird, Catalysk"],
       ["Multilingual NLP: Hindi, Bengali and romanised text", "Scam checker"],
       ["Time-series forecasting: ARIMA, LSTM, VAR, STL", "Energia, stock pipeline"],
-      ["K-means, Random Forest", "Energia"]
+      ["K-means, Random Forest", "Energia"],
+      ["Classic ML baselines: TF-IDF + logistic regression", "Safe to Bill"]
     ] },
     { group: "Build", items: [
       ["Python (Pandas)", "all roles"],
       ["SQL / PostgreSQL", "Catalysk, 9fin"],
       ["PySpark", "BYJU'S"],
       ["AWS", "Catalysk"],
-      ["FastAPI", "UPI agent, scam checker, policy explainer"],
+      ["FastAPI", "UPI agent, scam checker, policy explainer, Safe to Bill"],
+      ["Docker", "Safe to Bill, scam checker, policy explainer"],
       ["DuckDB", "Metric-drop agent, Ship or Kill"],
       ["JavaScript: dependency-free web tools", "Ship or Kill"],
       ["n8n", "UPI agent"],
-      ["GitHub Actions", "RBI radar"],
+      ["GitHub Actions", "RBI radar, Safe to Bill (CI)"],
       ["YAML config-driven pipelines", "Catalysk"],
       ["Git / GitHub", "all projects"]
     ] },
     { group: "AI tools", items: [
-      ["Claude Code", "all six projects and daily build work"],
+      ["Claude Code", "all seven projects and daily build work"],
       ["Cursor", "build work"],
-      ["Gemini API", "9fin, UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent"],
+      ["Gemini API", "9fin, UPI agent, scam checker, policy explainer, RBI radar, metric-drop agent, Safe to Bill"],
       ["Anthropic API", "UPI agent, scam checker"]
     ] },
     { group: "Data and BI", items: [
@@ -285,6 +302,7 @@ window.CONTENT = {
       ["Fraud and scam prevention in India", "Scam checker"],
       ["Consumer apps: onboarding, invite flows, push notifications", "Ship or Kill"],
       ["Health insurance in India: IRDAI claim rules", "Policy explainer"],
+      ["Healthcare revenue cycle: E/M coding (AMA MDM), denials and downcoding", "Safe to Bill"],
       ["ESG and sustainability", "Catalysk"],
       ["Energy", "Energia"],
       ["Edtech", "BYJU'S"]

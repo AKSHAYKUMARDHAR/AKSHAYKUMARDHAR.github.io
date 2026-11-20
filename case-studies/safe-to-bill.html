@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Safe to Bill? | Akshay Dhar</title>
+  <meta name="description" content="Case study: a pre-submission check for urgent care claims that bills only when the visit note supports the E/M level, tested in two held-out release runs. It passed the first and failed the second.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main">
+    <a class="cs-back" href="../index.html#projects">← Back to portfolio</a>
+    <p class="eyebrow">Case study · Personal project · Nov 2026</p>
+    <h1 class="cs-title">Safe to Bill?</h1>
+    <p class="cs-sub">A check that runs before an urgent care claim goes out: does the visit note support the E/M level being billed? It bills only the claims that are safe and holds the rest for a coder, with the reason and the note's own words. It passed its release gate once, then failed it on fresh notes.</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Safe-to-Bill</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://akshaykumardhar.github.io/Safe-to-Bill/">Explore every result</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Safe-to-Bill/blob/main/docs/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Safe-to-Bill/blob/main/docs/LABELLING.md">Labelling guide</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Safe-to-Bill">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-safe-to-bill.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>My role</h4><p>Solo: problem research, PRD, labelling guide, evaluation design and the build, with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Stack</h4><p>Python, Gemini API, FastAPI, scikit-learn, Docker, GitHub Actions, GitHub Pages</p></div>
+    </div>
+
+    <div class="cs-stats">
+      <div class="pstat"><b>0 / 16</b><span>auto-bills wrong in release run 1 (36 held-out notes): gate passed</span></div>
+      <div class="pstat"><b>12 / 12</b><span>overcoded claims held in run 1, each with the reason and the quotes behind it</span></div>
+      <div class="pstat"><b>0</b><span>quotes shown to a coder that are not in the note, across both runs</span></div>
+      <div class="pstat warn"><b>2 / 13</b><span>auto-bills wrong on 24 fresh notes: gate failed, and both readings agreed on each mistake</span></div>
+    </div>
+
+    <section class="cs-sec">
+      <h2>The problem</h2>
+      <p>On most urgent care claims the biggest line is the visit level, the E/M code from 99202 to 99215. The level is set by the documentation, through the AMA's medical decision making (MDM) table: how complex the problems were, how much data was reviewed, and how risky the treatment was. A level the note doesn't support becomes a denial, a downcode or an audit finding. A level below what it supports is revenue the clinic earned and didn't collect.</p>
+      <ul>
+        <li><strong>Payers are pushing back.</strong> Trade coverage in 2026 reports commercial payers increasing E/M downcoding and diagnosis-based denials.</li>
+        <li><strong>Coding is going autonomous.</strong> In July 2026 Experity, whose platform runs in nearly half of US urgent care clinics, acquired Exdion, whose software "processes most patient visits without manual intervention".</li>
+        <li><strong>The hard part isn't producing a code.</strong> It's knowing which claims are safe to send with no human touch, and proving it on notes the system has never seen.</li>
+      </ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Who it's for</h2>
+      <ul>
+        <li><strong>The coder at an urgent care group</strong>, who should see only the claims that need a human, each with the reason.</li>
+        <li><strong>The revenue cycle lead</strong>, who wants fewer denials and downcodes without more coders, and an audit trail for every automated claim.</li>
+        <li><strong>The clinician</strong>, who wants to know what their note was missing when a level is held, in their own words.</li>
+      </ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I built</h2>
+      <p>A service that takes the visit note, the patient type and the billed code. The model reads; code checks and decides. The model never picks the code.</p>
+      <div class="flow">
+        <div class="flow-step k-agent"><b>Extract</b><small>problems, data, risk, each with an exact quote</small></div>
+        <div class="flow-step k-gate"><b>Verify</b><small>drop any element whose quote isn't in the note</small></div>
+        <div class="flow-step"><b>AMA table</b><small>deterministic: 2 of 3 elements set the level</small></div>
+        <div class="flow-step k-gate"><b>Agree?</b><small>a second reading must reach the same level</small></div>
+        <div class="flow-step k-ok"><b>Bill or hold</b><small>overcoded, undercoded or needs a coder</small></div>
+      </div>
+      <div class="shot">
+        <img src="../assets/img/stb-over.png" alt="Release run 1 in the results explorer: 0 of 16 auto-bills wrong, 12 of 12 overcoded claims held. An insect-bite note billed 99213 is held because it supports 99212, with the quotes highlighted in the note" loading="lazy">
+        <img src="../assets/img/stb-wrong.png" alt="Release run 2: the gate failed. Note R11 was auto-billed at 99214 because both readings counted three chronic conditions from a past-history line that says not addressed today" loading="lazy">
+      </div>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Product decisions</h2>
+      <ul>
+        <li><strong>The model reads, code decides.</strong> The LLM only extracts elements. A deterministic engine applies the AMA table, so every level can be traced to the rules.</li>
+        <li><strong>Every claim cites the note.</strong> Each element carries an exact quote that code checks against the note before it counts. A coder reviewing a hold sees the evidence, not a score.</li>
+        <li><strong>Hold by default.</strong> A claim is billed only when the billed code equals the supported code and the check is confident. Overcoded, undercoded and unsure claims all go to a person, with a different reason for each.</li>
+        <li><strong>Undercoding counts too.</strong> A claim billed below what the note supports is held as revenue left behind, not waved through.</li>
+        <li><strong>No PHI in logs.</strong> The API logs a hash of each note, never its text.</li>
+      </ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>How I tested it</h2>
+      <p>I wrote a labelling guide from the AMA table, with the judgement calls stated: ordering a test includes reviewing its result; a parent who is merely present isn't an independent historian; "go to the ED if worse" is a precaution, not a decision to hospitalise. Every note is labelled at the element level, so each miss can be traced to problems, data or risk.</p>
+      <p>The release gate went into the PRD before any run: <strong>0 wrong auto-bills</strong>, all but one overcoded claim held, at least half of correctly coded claims billed automatically, and no quote shown that isn't in the note. Three baselines ran on the same notes: hand-written rules, a TF-IDF + logistic regression model trained on 800 generated notes, and the LLM pipeline with a single reading.</p>
+      <div class="table-wrap"><table class="res-table">
+        <thead><tr><th>Shipped pipeline, each run once</th><th>Run 1: 36 notes</th><th>Run 2: 24 fresh notes</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Wrong auto-bills</td><td>0 / 16</td><td>2 / 13</td></tr>
+          <tr><td>Correctly coded claims billed automatically</td><td>16 / 19</td><td>11 / 12</td></tr>
+          <tr><td>Overcoded claims held</td><td>12 / 12</td><td>6 / 7</td></tr>
+          <tr><td>Undercoded claims held</td><td>5 / 5</td><td>4 / 5</td></tr>
+          <tr><td>Level matches the answer key</td><td>94%</td><td>83%</td></tr>
+          <tr class="hl"><td>Release gate</td><td>passed</td><td>failed</td></tr>
+        </tbody>
+      </table></div>
+      <p style="margin-top:14px">Run 2's notes were frozen, hashed and pushed to GitHub before anything read them. They were written in a messier style than run 1: history carried forward and not addressed, a test whose interpretation is billed separately, IM morphine, care limited by cost, a confused patient's daughter giving the history.</p>
+      <h3>Baselines</h3>
+      <ul>
+        <li><strong>Rules:</strong> 100% on run 1, but I wrote them while reading those notes, so that score is no evidence. On run 2, their fair test, they failed too: 1 wrong auto-bill.</li>
+        <li><strong>TF-IDF + logistic regression:</strong> 86% on generated notes, 75% and 67% on the hand-written runs. Its confidence gate kept it safe, but it auto-billed nothing in run 2. It learned the templates, not the rules.</li>
+      </ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What failed, and what's next</h2>
+      <div class="callout callout-amber"><strong>Two readings of the same model aren't independent.</strong> In all four of run 2's misses, both readings made the same mistake, so the agreement check couldn't catch it. One overcoded claim went out because both readings counted three chronic conditions from a past-history line that says "not addressed today": the copy-forward pattern payer audits look for. An undercoded claim went out because both read "artificial tears OTC" as minimal risk. Across all 72 hand-written notes, the second reading never stopped a wrong bill.</div>
+      <p style="margin-top:16px">After run 1 I fixed one cause of safe holds: the model sometimes stitched two sentences into one quote, and the checker rightly rejected it. After run 2 I added a check that drops problems quoted from past-history lines. Scored post hoc on run 2, that fix holds the copy-forward claim, but the OTC claim still goes out, so the run would still fail. I didn't tune for that one note: fitting a rule to a test case is how the test stops meaning anything.</p>
+      <p>Next: an independent second opinion instead of a second reading (a different model family, or the rules engine as a floor for risk); severity checks from vital signs before a hold suggests a downcode; labels from a certified coder; then 100+ fresh notes for a third release run, and shadow mode on real claims with coders' final codes as the labels.</p>
+      <h3>What I learned</h3>
+      <ul>
+        <li>A safety check has to be independent of the thing it checks. Self-consistency catches randomness, not a systematic misreading.</li>
+        <li>A hold needs the right reason too. One correct claim was held with "overcoded, supports 99204": a coder who trusted it would have downcoded a correct claim.</li>
+        <li>The hardest errors to see are in the documentation itself. Copy-forward history looks like evidence to a model unless code checks where the words came from.</li>
+        <li>Freezing and pushing the test before the run is what makes a failure worth publishing: run 2's result is exactly what the system did on notes it had never seen.</li>
+      </ul>
+    </section>
+
+    <p class="cs-note">All notes are synthetic, written and labelled with Claude Code against the labelling guide; no certified coder has reviewed the labels. Office/outpatient E/M by medical decision making only. Independent project, not affiliated with any company named here. Every number above comes from a logged run in the repo, and both release runs reproduce exactly from the cached model answers.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>
