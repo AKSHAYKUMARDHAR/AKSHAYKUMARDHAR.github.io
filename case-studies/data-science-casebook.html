@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Science Casebook | Akshay Dhar</title>
+  <meta name="description" content="Seven data-science projects on real public data, including the ones that failed.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="../index.html#projects">← Back to portfolio</a>
+    <p class="eyebrow">Personal projects · Nov 2026</p>
+    <h1 class="cs-title">Data Science Casebook</h1>
+    <p class="cs-sub">Seven data-science projects on real public data, including the ones that failed.</p>
+    <p>Each project starts from a problem brief in Scaler's DSML project catalogue. I built them with Claude Code. They
+    aren't affiliated with Scaler or any company named in a brief. Some numbers are missing because the other projects
+    aren't published.</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/HISTORY.md">How the Git history was made</a>
+    </div>
+
+    <div class="cb-list">
+      <article class="card pcard">
+        <span class="badge">Project 01 · Gate failed</span>
+        <h3>Who should get the promotion?</h3>
+        <p class="sub">Read a randomised 3-arm e-mail test, then built an uplift model to pick each customer&#x27;s promotion. The pre-set gate stopped it: on held-out customers the model lost $0.32 per customer against simply e-mailing everyone the better promotion.</p>
+        <div class="pstats"><div class="pstat"><b>+$0.77</b><span>spend per customer from the men&#x27;s e-mail vs none (95% CI 0.49 to 1.05)</span></div><div class="pstat"><b>p = 0.90</b><span>sample-ratio check passed before any effect was read</span></div><div class="pstat warn"><b>Gate failed</b><span>uplift targeting −$0.32/customer vs the blanket rule on held-out data</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-promo-targeting.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/01-promo-targeting/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/01-promo-targeting">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 06 · Gate passed</span>
+        <h3>Which new CVEs will attackers actually use?</h3>
+        <p class="sub">Will a new CVE be added to CISA&#x27;s exploited list within two years? With a 5% patch-first budget, the model catches 56% of those that are, vs 13% for CVSS ranking (gate passed). I corrected two flaws in the training labels and re-ran, and the result held. It&#x27;s weaker on vendors with no exploitation history.</p>
+        <div class="pstats"><div class="pstat"><b>56% vs 13%</b><span>of later-exploited CVEs caught in a 5% patch-first queue: model vs CVSS</span></div><div class="pstat"><b>22×</b><span>the base rate of exploited CVEs in the model&#x27;s top 1%</span></div><div class="pstat warn"><b>84% vs 32%</b><span>of caught vs missed CVEs came from vendors with exploited bugs in training: weaker on new targets</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-cve-exploitation.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/06-cve-exploitation/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/06-cve-exploitation">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 12 · Gate failed</span>
+        <h3>Which sessions are bots, even when they claim to be browsers?</h3>
+        <p class="sub">Built a behavioural bot detector on 858,067 real web requests. Its 0.998 AUC mostly reflects my labelling rule, which a one-line rule can nearly reproduce, so it isn&#x27;t evidence that disguised bots can be found. The gate failed too. The labels do show that declared automation and exploit scanners make up 61% of requests.</p>
+        <div class="pstats"><div class="pstat"><b>61%</b><span>of requests came from sessions that declare automation or probe for exploits</span></div><div class="pstat"><b>95.6%</b><span>of labelled bots caught by a one-line rule, so AUC 0.998 isn&#x27;t evidence</span></div><div class="pstat warn"><b>Gate failed</b><span>7.3% of human-labelled sessions flagged; the limit was 2%</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-bot-traffic.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/12-bot-traffic/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/12-bot-traffic">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 17 · Gate failed</span>
+        <h3>What should this viewer watch next?</h3>
+        <p class="sub">With a time-based split, &#x27;popular right now&#x27; (NDCG@10 0.209) is nearly as accurate as the best personalised model, EASE (0.216): +3% against a +20% bar, gate failed. Personalisation&#x27;s value is breadth: its rows cover 19% of the catalogue vs 3% for popularity.</p>
+        <div class="pstats"><div class="pstat"><b>0.216 vs 0.209</b><span>NDCG@10: EASE vs &#x27;popular now&#x27; on the future test period</span></div><div class="pstat"><b>19% vs 3%</b><span>of the catalogue surfaced in top-10 rows: personalised vs popular</span></div><div class="pstat warn"><b>Gate failed</b><span>+3% lift, CI includes zero; bar was +20%</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-recommendation-engine.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/17-recommendation-engine/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/17-recommendation-engine">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 18 · No pilot</span>
+        <h3>Which card transactions should a fraud team check first?</h3>
+        <p class="sub">Checking 0.25% of second-day transactions, LightGBM caught 160 of 201 frauds. That passed one test, but two versions of logistic regression caught 164 and 165. LightGBM failed the other test and an extra rule, so I don&#x27;t recommend a pilot. Its first-day lead didn&#x27;t last, and two days of 2013 data can&#x27;t show how well it would work today.</p>
+        <div class="pstats"><div class="pstat"><b>160 vs 165</b><span>of 201 frauds caught: LightGBM vs better-tuned logistic regression, each checking 349 transactions</span></div><div class="pstat warn"><b>Failed test 1</b><span>LightGBM caught 2.0 points less fraud than the better simpler method; it needed at least 5 more</span></div><div class="pstat warn"><b>No pilot</b><span>I added a tougher comparison after seeing first-day results; LightGBM lost to the original one too</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-fraud-review.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/18-fraud-review/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/18-fraud-review">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 22 · Data check: no overall pass or fail</span>
+        <h3>Can we trust scores from public scam-message datasets?</h3>
+        <p class="sub">A check of the data, not a scam detector. A words model scored 0.931 average precision, or 0.895 when near-copies were kept together. Formatting alone gave 85% of the gain above chance, and 92.8% of the messages have a copy or near-copy in another well-known dataset. A high score here isn&#x27;t good evidence that a model detects scams.</p>
+        <div class="pstats"><div class="pstat"><b>0.931 → 0.895</b><span>average precision for the words model when near-copies are kept together (0.036 lower)</span></div><div class="pstat"><b>85%</b><span>of the words model&#x27;s gain above chance came from a model that saw only formatting, not words</span></div><div class="pstat warn"><b>92.8%</b><span>of messages have a copy or near-copy in UCI&#x27;s dataset, so training on one and testing on the other isn&#x27;t fair</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-scam-benchmark-audit.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/22-scam-benchmark-audit/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/22-scam-benchmark-audit">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 24 · 2 of 3 tests passed</span>
+        <h3>Can a small model spot damaged sweetpotatoes from a source it hasn&#x27;t seen?</h3>
+        <p class="sub">Two of three tests passed, but not the one for catching damage. On grocery-store sweetpotatoes, a small image model beat simple measurements (AUC 0.766 vs 0.665). It took 9.8 ms per view on a laptop, but caught only 49% of defective views, and the minimum was 80%. Don&#x27;t use it for a new source. Its AUC was 0.901 on held-out videos from the research station.</p>
+        <div class="pstats"><div class="pstat warn"><b>49%</b><span>of defective grocery-store views caught by the image model (the minimum was 80%)</span></div><div class="pstat warn"><b>0.901 → 0.766</b><span>the image model&#x27;s AUC on research-station videos kept separate from training, compared with the grocery-store source</span></div><div class="pstat"><b>9.8 ms</b><span>median time per view on one thread of a laptop processor, with a 3.85 MB model (not tested on an edge device)</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-vegetable-quality.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/24-vegetable-quality/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/24-vegetable-quality">Code</a>
+        </div>
+      </article>
+    </div>
+
+    <p class="cs-note">For projects 18, 22 and 24, I committed the PRD before the code. For 01, 06, 12 and 17, the PRD was
+    committed together with the results, so Git can't show which came first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

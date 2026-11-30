@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Who should get the promotion? | Akshay Dhar</title>
+  <meta name="description" content="Read a randomised 3-arm e-mail test, then built an uplift model to pick each customer&#x27;s promotion. The pre-set gate stopped it: on held-out customers the model lost $0.32 per customer against simply e-mailing everyone the better promotion.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 01</p>
+    <h1 class="cs-title">Who should get the promotion?</h1>
+    <p class="cs-sub">A/B readout and uplift targeting on a real 64,000-customer e-mail test</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/01-promo-targeting/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/01-promo-targeting">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-promo-targeting.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>Hillstrom MineThatData e-mail test (64,000 customers)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat"><b>+$0.77</b><span>spend per customer from the men&#x27;s e-mail vs none (95% CI 0.49 to 1.05)</span></div><div class="pstat"><b>p = 0.90</b><span>sample-ratio check passed before any effect was read</span></div><div class="pstat warn"><b>Gate failed</b><span>uplift targeting −$0.32/customer vs the blanket rule on held-out data</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Marketing Strategy&quot; (Target) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with Target.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result:</strong> Both promotions worked, and the men's e-mail worked best: +$0.77 spend per customer
+against no e-mail (95% CI +$0.49 to +$1.05). The uplift model I built to choose each customer's
+e-mail <strong>failed its gate</strong>. On the held-out half it earned <strong>$0.32 less per customer</strong> than sending
+everyone the men's e-mail (90% CI −$0.62 to −$0.03). The recommendation is the simple rule.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The question</h2>
+<p>A retailer can send a promotion to everyone, to no one, or to a chosen list. The brief asks for the
+best strategy for offering promotions, using A/B testing. In product terms: <strong>which promotion, if
+any, should each customer get, and is a model better than one rule for everyone?</strong></p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p><a href="https://blog.minethatdata.com/2008/03/minethatdata-e-mail-analytics-and-data.html">Kevin Hillstrom's MineThatData e-mail test</a>
+(2008): <strong>64,000 real customers</strong> of a US retailer, split at random into three arms: a men's
+merchandise e-mail, a women's merchandise e-mail and no e-mail. Visits, purchases and spend were
+then tracked for two weeks. Features: recency, past-year spend, men's/women's buyer flags, zip-code
+type, new-customer flag and channel. These are merchandise promotions, not coupons, but the decision
+has the same structure.</p>
+<p><strong>Terms (checked 30 November 2026):</strong> the post doesn't state a licence. It encouraged people to write up
+their analysis and share their findings. This project publishes totals and charts, not customer rows, and
+doesn't share the data file.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ol>
+<li><strong>Checked the split before reading results.</strong> The arm counts are 21,306 / 21,307 / 21,387, and
+the sample-ratio test gives p = 0.90, so the randomisation looks healthy.</li>
+<li><strong>Read the test.</strong> I measured each e-mail's effect on visit, conversion and spend against no
+e-mail, with 95% confidence intervals.</li>
+<li><strong>Built a targeting policy.</strong> I fitted gradient-boosted models (a T-learner) on half the customers
+to predict each customer's spend under each arm. Each customer gets the arm with the highest
+predicted spend net of a $0.10 send cost.</li>
+<li><strong>Scored it on the other half, which the models never saw.</strong> Assignment was random with known
+probabilities (1/3 each), so inverse-propensity weighting gives an unbiased estimate of any
+policy's spend. The gate was set in the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/01-promo-targeting/PRD.md">PRD</a> before any results: ship the model only if
+it beats the best blanket rule and the 90% bootstrap CI of the gap is above zero.</li>
+</ol>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<p><img src="../assets/img/casebook-promo-targeting-readout.png" alt="A/B readout" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Effect vs no e-mail (2 weeks)</th>
+<th>Men's e-mail</th>
+<th>Women's e-mail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visit rate</td>
+<td>+7.7 pts (10.6% → 18.3%)</td>
+<td>+4.5 pts</td>
+</tr>
+<tr>
+<td>Conversion</td>
+<td>+0.68 pts (0.57% → 1.25%)</td>
+<td>+0.31 pts</td>
+</tr>
+<tr>
+<td>Spend per customer</td>
+<td><strong>+$0.77</strong> [0.49, 1.05]</td>
+<td>+$0.42 [0.17, 0.68]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Policy comparison on the held-out half</strong> (incremental value per customer, after a $0.10 send
+cost):</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Policy</th>
+<th>Value per customer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Everyone gets the men's e-mail</td>
+<td><strong>+$0.73</strong></td>
+</tr>
+<tr>
+<td>Uplift-model targeting</td>
+<td>+$0.41</td>
+</tr>
+<tr>
+<td>Everyone gets the women's e-mail</td>
+<td>+$0.21</td>
+</tr>
+<tr>
+<td>Nobody</td>
+<td>$0 (baseline)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gap holds at every send cost I tried: −$0.30 at $0, −$0.32 at $0.10 and −$0.31 at $0.25. The
+model sent 37% of customers the women's e-mail and held 22% back. Both moves cost money, because the
+model was mostly reacting to noise. Only about 1% of customers buy at all, so predicted <em>spend</em> per
+customer is very noisy.</p>
+<p><img src="../assets/img/casebook-promo-targeting-uplift_curve.png" alt="Uplift curve" loading="lazy" /></p>
+<p>Ranking customers by predicted uplift did slightly better than random order at the very top (first
+35%), then fell behind. That pattern points to a weak signal spread across many noisy predictions.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<p><strong>Send the men's e-mail to everyone. Don't ship the targeting model.</strong> The A/B readout alone gets to
+the right answer. The model would have cost about $0.32 per customer, roughly $20,000 per 64,000-customer
+send. The held-out segment table (<a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/01-promo-targeting/results/segment_lifts_heldout.csv">segment_lifts_heldout.csv</a>)
+suggests two things worth testing rather than shipping: multichannel and web buyers respond most
+(+$1.84 and +$1.03 to the men's e-mail), and phone buyers barely respond (+$0.34).</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I'd do next</h2>
+<ul>
+<li><strong>Model the outcome with signal.</strong> Visits move 7.7 points and have enough events to model. A policy
+could target on visit uplift and be checked on spend.</li>
+<li><strong>Test the segment hypothesis prospectively.</strong> For example: phone-channel customers get no e-mail
+or a different offer. Read it with the same pre-registered gate.</li>
+<li>Fatigue and unsubscribes aren't in this data. The $0.10 send cost is an assumption that stands in
+for them.</li>
+</ul>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/01-promo-targeting/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

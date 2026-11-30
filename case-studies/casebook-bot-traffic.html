@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Which sessions are bots, even when they claim to be browsers? | Akshay Dhar</title>
+  <meta name="description" content="Built a behavioural bot detector on 858,067 real web requests. Its 0.998 AUC mostly reflects my labelling rule, which a one-line rule can nearly reproduce, so it isn&#x27;t evidence that disguised bots can be found. The gate failed too. The labels do show that declared automation and exploit scanners make up 61% of requests.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 12</p>
+    <h1 class="cs-title">Which sessions are bots, even when they claim to be browsers?</h1>
+    <p class="cs-sub">A year of real web-server logs, and a 0.998 AUC that mostly measured my own labelling rule</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/12-bot-traffic/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/12-bot-traffic">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-bot-traffic.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>SecRepo Apache access logs, Nov 2025 - Nov 2026 (858,067 requests)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat"><b>61%</b><span>of requests came from sessions that declare automation or probe for exploits</span></div><div class="pstat"><b>95.6%</b><span>of labelled bots caught by a one-line rule, so AUC 0.998 isn&#x27;t evidence</span></div><div class="pstat warn"><b>Gate failed</b><span>7.3% of human-labelled sessions flagged; the limit was 2%</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Network Optimization&quot; (Akamai) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with Akamai.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result:</strong> The model scored <strong>AUC 0.998</strong> and caught 99.4% of labelled bots. <strong>Neither number shows that
+it can spot disguised bots.</strong> I had labelled sessions as human when they loaded page assets, and the
+model's features could largely rebuild that rule. The gate <strong>failed</strong> anyway: it flagged <strong>7.3%</strong> of
+human-labelled sessions (70 of 957), and the limit was 2%. The labels do show that sessions which declare
+automation or probe for exploits make up <strong>61% of requests</strong>.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The question</h2>
+<p><strong>From behaviour alone, which sessions are automated?</strong> How much traffic would a challenge remove, and
+how many real visitors would it wrongly challenge?</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p><strong><a href="https://www.secrepo.com/self.logs/">SecRepo's</a> published Apache access logs</strong>, 25 November 2025 to 22
+November 2026: <strong>858,067 requests</strong> in 333,626 sessions. Three days are missing from the site. A session
+is one IP address and user-agent, split after 30 minutes of inactivity. IP addresses are used only to
+build sessions and don't appear in the results. I first tried the Zaker e-commerce logs on Harvard
+Dataverse, but access was refused (403).</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Label</th>
+<th>Rule</th>
+<th>Sessions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Declares automation</td>
+<td>The user-agent names a bot or tool, or is empty</td>
+<td>135,911</td>
+</tr>
+<tr>
+<td>Exploit-path scanner</td>
+<td>Doesn't declare automation, but requests paths such as <code>/.env</code> or <code>/wp-login.php</code></td>
+<td>20,894</td>
+</tr>
+<tr>
+<td>Human-like</td>
+<td>Neither of the above, and loads a page and its assets</td>
+<td>2,942</td>
+</tr>
+<tr>
+<td>Unknown</td>
+<td>Everything else</td>
+<td>173,879</td>
+</tr>
+</tbody>
+</table></div>
+<p>These labels come from rules. Nobody verified that the &quot;human-like&quot; sessions were people.</p>
+<p><strong>Licence (checked 30 November 2026):</strong> <a href="https://www.secrepo.com/">Security Repo</a> by Mike Sconzo is licensed
+under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The site says this covers all the data it
+generates and hosts, except where noted. Its home page doesn't list any exceptions, or say separately which
+licence covers these logs. I grouped the requests into sessions, labelled them with rules and calculated
+totals. The log files aren't shared, and SecRepo doesn't endorse this project.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Inputs:</strong> behaviour only, such as request counts, timing, status codes and referrers. The user-agent,
+probe paths and share of asset requests were left out because they define the labels.</li>
+<li><strong>Split:</strong> train on sessions before 1 August 2026, and test on later ones.</li>
+<li><strong>Baseline:</strong> a limit on requests per session or per minute, set to flag at most 1% of human-labelled
+training sessions.</li>
+<li><strong>Gate (set in the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/12-bot-traffic/PRD.md">PRD</a>):</strong> bot recall at least 20 points above the baseline with a 90%
+bootstrap CI above zero, and at most 2% of human-labelled test sessions flagged.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Why 0.998 doesn't count</h2>
+<p>A session that loads a page and its assets always has at least two requests, and usually sends a referrer.
+Leaving out the asset share wasn't enough, because other features carry the same information:</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sessions with only one request</td>
+<td>Human-like <strong>0%</strong>, declared bots 77%, unknown 92%</td>
+</tr>
+<tr>
+<td>One rule: &quot;human if 2+ requests and a referrer&quot;</td>
+<td>Catches <strong>95.6%</strong> of labelled bots, flags 12.2% of humans</td>
+</tr>
+<tr>
+<td>AUC from requests per minute alone</td>
+<td>0.92</td>
+</tr>
+</tbody>
+</table></div>
+<p>The other run 1 numbers don't hold up either:</p>
+<ul>
+<li><strong>The baseline comparison (99.4% vs 0.2% recall).</strong> Most bot sessions have one request, so a rate limit
+was never going to catch them.</li>
+<li><strong>The 99.8% of unknown sessions flagged.</strong> Those sessions mostly lack the pattern I had labelled human.
+That isn't an estimate of hidden bots.</li>
+</ul>
+<p>The 7.3% false-positive rate also has a simpler cause. As planned, I set the threshold on the same
+sessions the model was trained on, where its scores are too optimistic.</p>
+<p><strong>A stricter retest,</strong> added after the gate, used only non-asset requests and sessions with at least three
+of them. I set its threshold on June–July sessions the model hadn't trained on. It scored AUC 0.984,
+caught 76.5% of labelled bots and flagged 1 of 134 human-labelled sessions. That isn't proof either. The
+human label still depends on loading assets, and with only 134 sessions the true rate could be above 2%.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What the labels do show</h2>
+<p><img src="../assets/img/casebook-bot-traffic-traffic_mix.png" alt="Traffic mix" loading="lazy" /></p>
+<p>From 1 August to 22 November 2026:</p>
+<ul>
+<li><strong>Sessions that declare automation</strong> made 53.1% of requests and 59.3% of bytes. Automated doesn't mean
+junk. <code>curl</code> was the largest agent among those I counted by name (34,885 requests), and on a site that
+shares datasets, some of that could be people downloading files.</li>
+<li><strong>Exploit-path scanners</strong> made 8.1% of requests but only 2.2% of bytes.</li>
+<li><strong>Exploit-path requests from any session</strong> (13,659): 52.5% got a 404, 42.2% were redirected, 4.7% were
+rate-limited and 0.2% got a normal (200) response.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<p><strong>Don't use this model to challenge visitors.</strong> Two simpler steps need no model:</p>
+<ol>
+<li><strong>Block known exploit paths,</strong> after checking the 0.2% of requests that got a normal response. This
+cuts unwanted requests but saves little bandwidth.</li>
+<li><strong>Set limits by name for declared crawlers,</strong> and keep allowing download tools such as <code>curl</code> and
+<code>wget</code>.</li>
+</ol>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I'd do next</h2>
+<ul>
+<li>Get labels that don't come from the logs, such as JavaScript challenge results or TLS fingerprints, for
+a random sample of sessions. Without them, accuracy on disguised bots can't be measured.</li>
+<li>Set the threshold on held-out sessions from the start.</li>
+</ul>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/12-bot-traffic/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

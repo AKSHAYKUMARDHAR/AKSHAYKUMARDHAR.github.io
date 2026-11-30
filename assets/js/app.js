@@ -122,7 +122,7 @@
         '<div class="chips">' + p.tags.map(function (t) { return '<span class="chip">' + esc(t) + "</span>"; }).join("") + "</div>" +
         '<div class="plinks">' +
           '<a class="btn btn-primary btn-sm" href="' + esc(p.caseStudy) + '">' + icon("book") + "Case study</a>" +
-          '<a class="btn btn-ghost btn-sm" href="' + esc(p.prd) + '">' + icon("file") + "PRD</a>" +
+          (p.prd ? '<a class="btn btn-ghost btn-sm" href="' + esc(p.prd) + '">' + icon("file") + "PRD</a>" : "") +
           '<a class="btn btn-ghost btn-sm" href="' + esc(p.github) + '">' + icon("github") + "Code</a>" +
           (p.demo ? '<a class="btn btn-ghost btn-sm" href="' + esc(p.demo) + '">' + icon("external") + "Try it live</a>" : "") +
         "</div></article>";

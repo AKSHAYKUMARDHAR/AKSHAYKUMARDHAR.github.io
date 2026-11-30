@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Which card transactions should a fraud team check first? | Akshay Dhar</title>
+  <meta name="description" content="Checking 0.25% of second-day transactions, LightGBM caught 160 of 201 frauds. That passed one test, but two versions of logistic regression caught 164 and 165. LightGBM failed the other test and an extra rule, so I don&#x27;t recommend a pilot. Its first-day lead didn&#x27;t last, and two days of 2013 data can&#x27;t show how well it would work today.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 18</p>
+    <h1 class="cs-title">Which card transactions should a fraud team check first?</h1>
+    <p class="cs-sub">Comparing LightGBM with simpler methods on two days of real card transactions</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/18-fraud-review/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/18-fraud-review">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-fraud-review.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>Credit Card Fraud Detection, ULB Machine Learning Group and Worldline (284,807 transactions, 2013)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat"><b>160 vs 165</b><span>of 201 frauds caught: LightGBM vs better-tuned logistic regression, each checking 349 transactions</span></div><div class="pstat warn"><b>Failed test 1</b><span>LightGBM caught 2.0 points less fraud than the better simpler method; it needed at least 5 more</span></div><div class="pstat warn"><b>No pilot</b><span>I added a tougher comparison after seeing first-day results; LightGBM lost to the original one too</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Fraud Detection&quot; (PayPal) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with PayPal.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result:</strong> <strong>I don't recommend a LightGBM pilot.</strong> When checking 0.25% of second-day transactions, it caught
+<strong>160 of 201 frauds (79.6%)</strong>. That was enough to pass test 2. But both versions of logistic regression caught
+slightly more (<strong>164 and 165</strong>), so LightGBM failed test 1 and the extra rule.</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th></th>
+<th>Result (90% interval)</th>
+<th>Needed</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Test 1:</strong> LightGBM vs the better simpler method (B2)</td>
+<td><strong>2.0 points less fraud caught</strong> (4.3 less to 0.5 more)</td>
+<td>at least 5 points more, with the interval above zero</td>
+<td>✗ Fail</td>
+</tr>
+<tr>
+<td><strong>Test 2:</strong> fraud LightGBM caught</td>
+<td><strong>79.6%</strong> (74.8% to 83.4%)</td>
+<td>at least 75%, with the bottom of the interval at 70% or higher</td>
+<td>✓ Pass</td>
+</tr>
+<tr>
+<td><strong>Extra rule:</strong> LightGBM vs better-tuned logistic regression (B2+)</td>
+<td><strong>2.5 points less fraud caught</strong> (5.2 less to 0.5 less)</td>
+<td>at least 5 points more, with the interval above zero</td>
+<td>✗ Not met</td>
+</tr>
+<tr>
+<td><strong>Pilot recommendation</strong></td>
+<td><strong>No</strong></td>
+<td>pass both tests <strong>and</strong> meet the extra rule</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Two days of data from 2013 can't show how well any of these methods would work today.</strong></p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The question</h2>
+<p>A fraud team can check only a small share of transactions. If it can check <strong>0.25% of a day's transactions</strong>
+(about 1 in 400), can LightGBM find clearly more fraud than simpler methods, and enough to be worth a pilot?</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p><strong>Credit Card Fraud Detection</strong> from the Machine Learning Group at ULB and Worldline
+(<a href="https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud">Kaggle</a>, <a href="https://www.openml.org/d/1597">OpenML</a>).
+It has 284,807 transactions by European cardholders over two days in September 2013. 492 are fraud. Most
+columns were transformed using PCA before release, to protect confidentiality.</p>
+<p>Please cite Dal Pozzolo, Caelen, Johnson and Bontempi, <em>Calibrating Probability with Undersampling for
+Unbalanced Classification</em>, IEEE CIDM 2015.</p>
+<ul>
+<li>I removed 1,081 exact duplicate rows before splitting the data.</li>
+<li><strong>First day (training):</strong> 144,236 transactions, including 272 frauds.</li>
+<li><strong>Second day (test):</strong> 139,490 transactions, including 201 frauds. Checking 0.25% means 349 transactions, so
+<strong>at most 57.6% of those checks could be fraud</strong>, even with perfect choices.</li>
+<li>I used TensorFlow's public copy. Its size and MD5 code match the ones published with that copy. Its size also
+matches Kaggle's listing, but that doesn't prove the files are the same.</li>
+</ul>
+<p><strong>Licence:</strong> Kaggle lists &quot;Database: Open Database, Contents: Database Contents&quot;. OpenML lists &quot;Public&quot;. I share
+results and charts, not the data. <em>This project's results and charts use information from Credit Card Fraud
+Detection, which is made available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License
+(ODbL)</a>.</em> This isn't legal advice.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Set the plan first.</strong> I committed the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/18-fraud-review/PRD.md">PRD</a> before writing any code or downloading the data. The
+code was committed before it ran. I approved each set of checks and the final test separately.</li>
+<li><strong>Split the data by time.</strong> The models trained on the first day and were scored once on the second. They don't
+use the time or fraud label as inputs. No second-day transaction has the same inputs as a first-day one.</li>
+<li><strong>Compared four methods:</strong>
+<ul>
+<li><strong>B1:</strong> check the largest amounts first.</li>
+<li><strong>B2:</strong> logistic regression with 8 settings.</li>
+<li><strong>B2+:</strong> logistic regression with 16 settings.</li>
+<li><strong>LightGBM (the candidate):</strong> 8 settings.</li>
+</ul>
+</li>
+<li><strong>Chose settings using only the first day.</strong> Models trained on its first 16 hours and were compared on its last
+8. The chosen versions then trained on the whole first day.</li>
+<li><strong>Broke ties the same way for every method.</strong> They used the same random order, so every method checked exactly
+349 transactions.</li>
+</ul>
+<h3>I changed the plan after seeing first-day results</h3>
+<p>The first check showed that B2 had chosen <strong>the lowest C value it could try</strong>, so a lower one might do better.
+My range was too narrow, and LightGBM's lead could have looked bigger than it really was. I had said first-day
+results wouldn't change the plan. <strong>I broke that rule</strong> by adding:</p>
+<ul>
+<li><strong>B2+:</strong> logistic regression with lower C values to try.</li>
+<li><strong>A rule that could only make a pilot harder to recommend:</strong> LightGBM also had to clearly beat B2+.</li>
+</ul>
+<p>Tests 1 and 2 didn't change. I committed the PRD note explaining all this before changing the code. On the first
+day's last 8 hours, the change cut LightGBM's lead over logistic regression from 0.136 to 0.053 (average
+precision). <strong>It didn't decide the result:</strong> on the second day, LightGBM also did worse than the original B2.</p>
+<p>With balanced class weights, B2+ did best at its lowest C. A lower value might improve that version, but another
+version had already done better, and I had said I wouldn't add more values.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<p><img src="../assets/img/casebook-fraud-review-fraud_caught.png" alt="Fraud caught by each method" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Second day, checking 349 transactions</th>
+<th>Frauds caught (of 201)</th>
+<th>90% interval</th>
+<th>Checks that were fraud</th>
+<th>Fraud value caught</th>
+<th>Average precision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1. Largest amounts first</td>
+<td>1 (0.5%)</td>
+<td>0.0% to 1.5%</td>
+<td>0.3%</td>
+<td>8.1%</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>B2. Logistic regression</td>
+<td>164 (81.6%)</td>
+<td>76.4% to 85.2%</td>
+<td>47.0%</td>
+<td>63.0%</td>
+<td>0.727</td>
+</tr>
+<tr>
+<td>B2+. Logistic regression, 16 settings</td>
+<td><strong>165 (82.1%)</strong></td>
+<td>77.3% to 86.4%</td>
+<td>47.3%</td>
+<td>64.0%</td>
+<td><strong>0.809</strong></td>
+</tr>
+<tr>
+<td><strong>LightGBM (candidate)</strong></td>
+<td>160 (79.6%)</td>
+<td>74.8% to 83.4%</td>
+<td>45.8%</td>
+<td>62.9%</td>
+<td>0.768</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The three trained models were close.</strong> LightGBM missed 41 frauds, B2 missed 37 and B2+ missed 36. The test
+doesn't show a clear difference between LightGBM and B2. Against B2+, the interval is just below zero, so
+LightGBM did slightly worse. But that's only 5 cases on one day.</li>
+<li><strong>First-day results didn't predict the second day.</strong> On the first day's last 8 hours, LightGBM had the best
+average precision (0.799, against 0.746 for B2+). On the second day, B2+ was ahead (0.809 against 0.768).
+Those 8 hours had only 81 frauds, and the scores used to choose the settings were slightly optimistic. Fraud
+may also have changed between the days. I haven't tested which of these explains it.</li>
+<li><strong>The order depends on how many transactions are checked.</strong> In the chart below, the three models often swap
+places. I set 0.25% before seeing any results, and these results don't show which model would be best for a
+different number.</li>
+<li><strong>Many checks would still be on honest transactions.</strong> Of LightGBM's 349 checks, 189 (54%) weren't fraud. Even
+perfect choices would include 148, because there were only 201 frauds.</li>
+<li><strong>They caught less of the fraud's value than its cases:</strong> about 63% to 64% of the value, against 80% to 82% of
+cases. I chose cases as the main measure before seeing any results.</li>
+<li><strong>Choosing the largest amounts hardly worked:</strong> it found only 1 fraud, although that was 8.1% of the fraud's
+total value.</li>
+</ul>
+<p><img src="../assets/img/casebook-fraud-review-caught_by_checks.png" alt="Fraud caught as more transactions are checked" loading="lazy" /></p>
+<p><strong>About the intervals:</strong> they resample the second day's 24 one-hour blocks. There are only 24, so the intervals
+are approximate. They don't show how much results might change on other days.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<p><strong>Don't pilot LightGBM.</strong> It's more complex than logistic regression, and it didn't catch more fraud.</p>
+<p><strong>This doesn't mean B2+ is ready to pilot either.</strong> Its result would have met test 2's numbers, but the tests were
+set for LightGBM, and I added B2+ after seeing first-day results. Logistic regression would be a sensible
+starting point for <strong>a new plan with newer data</strong>. Changing a model and scoring this second day again wouldn't be
+a fresh test.</p>
+<p>Whichever method is used, it should only suggest transactions <strong>for people to check</strong>. It shouldn't block
+payments or close accounts automatically.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What this can't show</h2>
+<ul>
+<li><strong>Whether it keeps working.</strong> The test is one day, right after the training day, in 2013.</li>
+<li><strong>How it would work with real delays.</strong> Fraud is often confirmed days or weeks later. These models use every
+first-day label straight away, so the results are probably better than they would be in practice.</li>
+<li><strong>Whether the PCA used the second day.</strong> The listings don't say. If it did, information from the test day is
+already in the inputs, and I can't remove it.</li>
+<li><strong>Results for separate cards or customers.</strong> There are no card IDs, so the same card or fraud attack could
+appear on both days.</li>
+<li><strong>Why a transaction looks suspicious.</strong> The PCA inputs don't have clear meanings, so reviewers can't be given a
+useful reason.</li>
+<li><strong>Whether it treats different customers fairly.</strong> There's no customer information.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I'd do next</h2>
+<ul>
+<li><strong>Test across several weeks of newer data,</strong> using only the fraud labels known at the time, and keeping each
+card's transactions together.</li>
+<li><strong>Try a wider range of settings for every method from the start,</strong> and check that the best ones aren't at the
+edge of the range.</li>
+<li><strong>Agree the main measure with the fraud team:</strong> cases, value or both, and how many transactions they can
+really check.</li>
+<li><strong>Check a random sample of other transactions in any pilot,</strong> to measure the fraud the model misses.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Privacy</h2>
+<p>The public data has no names, card numbers or account IDs. I don't publish any transactions, and scores for
+individual transactions stay on my computer.</p>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/18-fraud-review/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

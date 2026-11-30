@@ -306,6 +306,15 @@ h2 .muted-sm { display: block; margin-top: 8px; }
 .shot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
 .shot img { width: 100%; max-height: 560px; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); }
 
+/* Data Science Casebook pages */
+.cb-body .cs-sec img { display: block; width: 100%; height: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.cb-body .res-table th, .cb-body .res-table td { text-align: left; vertical-align: top; font-family: "Inter", sans-serif; }
+.cb-body .cs-sec code { font: 500 .9em "JetBrains Mono", monospace; overflow-wrap: anywhere; }
+.cb-body .table-wrap { margin-bottom: 16px; }
+.cb-credit { margin: 14px 0 0; }
+.cb-list { display: grid; gap: 18px; margin-top: 22px; }
+@media print { .cb-body .cs-sec img { width: auto; max-width: 100%; max-height: 105mm; break-inside: avoid; } }
+
 /* Reveal */
 .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s ease, transform .6s ease; }
 .reveal.in { opacity: 1; transform: none; }

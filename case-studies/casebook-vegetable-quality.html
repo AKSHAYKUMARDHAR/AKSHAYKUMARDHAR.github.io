@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Can a small model spot damaged sweetpotatoes from a source it hasn&#x27;t seen? | Akshay Dhar</title>
+  <meta name="description" content="Two of three tests passed, but not the one for catching damage. On grocery-store sweetpotatoes, a small image model beat simple measurements (AUC 0.766 vs 0.665). It took 9.8 ms per view on a laptop, but caught only 49% of defective views, and the minimum was 80%. Don&#x27;t use it for a new source. Its AUC was 0.901 on held-out videos from the research station.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 24</p>
+    <h1 class="cs-title">Can a small model spot damaged sweetpotatoes from a source it hasn&#x27;t seen?</h1>
+    <p class="cs-sub">Training on sweetpotatoes from a research station, then testing once on grocery-store ones</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/24-vegetable-quality/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/24-vegetable-quality">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-vegetable-quality.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>Sweetpotato quality inspection and grading dataset (Zhang, Lu and Xu, Zenodo, CC BY 4.0)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat warn"><b>49%</b><span>of defective grocery-store views caught by the image model (the minimum was 80%)</span></div><div class="pstat warn"><b>0.901 → 0.766</b><span>the image model&#x27;s AUC on research-station videos kept separate from training, compared with the grocery-store source</span></div><div class="pstat"><b>9.8 ms</b><span>median time per view on one thread of a laptop processor, with a 3.85 MB model (not tested on an edge device)</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Basic Edge Intelligence System&quot; (Ninjacart) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with Ninjacart or Michigan State University.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result: don't use this model to sort sweetpotatoes from a new source.</strong> It was small and fast, and better
+than simple measurements. But on grocery-store sweetpotatoes, it caught only <strong>49%</strong> of views with damage. My
+minimum was 80%.</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Test (rules set in advance)</th>
+<th>Result on grocery-store views (90% interval where calculated)</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Is the image model better?</strong> Its AUC must be at least 0.03 higher than simple measurements, with the interval above zero</td>
+<td><strong>0.102 higher</strong> (0.048 to 0.153): 0.766 vs 0.665</td>
+<td><strong>Pass</strong></td>
+</tr>
+<tr>
+<td><strong>2. Is it good enough?</strong> It must catch at least 80% of defective views, and wrongly flag at most 30% of good ones</td>
+<td>Caught <strong>48.6%</strong> (40.2% to 57.3%) and wrongly flagged 14.0% (5.6% to 24.1%)</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td><strong>3. Is it small and fast enough?</strong> At most 10 MB and 50 ms per view on one thread of my laptop's processor</td>
+<td><strong>3.85 MB</strong> and <strong>9.8 ms</strong></td>
+<td><strong>Pass</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Test 1 passed, so tests 2 and 3 used the image model. That rule was set in advance. Test 2 also had limits on
+its intervals: at least 70% for the bottom of the catch interval, and at most 40% for the top of the false-flag
+interval. The model missed the first limit and met the second.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The problem</h2>
+<p>The brief asks for &quot;an intelligent edge system&quot; that detects vegetable quality using size, colour and texture.
+I imagined a camera on a sorting line that flags damaged sweetpotatoes for a person to check. <strong>It needs to
+keep working when sweetpotatoes come from a new supplier.</strong></p>
+<p><strong>I couldn't test two parts of the brief:</strong></p>
+<ul>
+<li><strong>Size:</strong> the photos have no known scale. The dataset's measurements can't be matched to individual
+sweetpotatoes in the photos. Grades are based on surface defects, so I didn't use size.</li>
+<li><strong>A real edge device:</strong> I only measured file size and speed on a laptop. A smaller device could be much
+slower.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p><strong><a href="https://doi.org/10.5281/zenodo.18100484">A machine vision dataset for automated quality inspection and grading of
+sweetpotatoes</a></strong> by Jiaming Zhang, Yuzhen Lu and Jiajun Xu (Zenodo,
+2025), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The sweetpotatoes were
+outlined and graded in frames from videos taken as they turned on a roller conveyor. <strong>One &quot;view&quot; is one
+outlined sweetpotato in one frame.</strong></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th></th>
+<th>Research station (training)</th>
+<th>Grocery store (test)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sweetpotatoes</strong></td>
+<td>267, freshly harvested</td>
+<td>123, bought from shops</td>
+</tr>
+<tr>
+<td><strong>Photos and videos</strong></td>
+<td>1,168 photos from 20 videos</td>
+<td>232 photos from 19 videos</td>
+</tr>
+<tr>
+<td><strong>Lighting</strong></td>
+<td>Enclosed LED chamber</td>
+<td>Ambient indoor light</td>
+</tr>
+<tr>
+<td><strong>Views</strong></td>
+<td>2,726</td>
+<td>974</td>
+</tr>
+<tr>
+<td><strong>Grade 1 (good)</strong></td>
+<td>29%</td>
+<td>25%</td>
+</tr>
+<tr>
+<td><strong>Grade 2 (moderate damage)</strong></td>
+<td>22%</td>
+<td><strong>48%</strong></td>
+</tr>
+<tr>
+<td><strong>Grade 3 (severe damage)</strong></td>
+<td><strong>49%</strong></td>
+<td>27%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Grades 2 and 3 count as <strong>defective</strong>.</p>
+<ul>
+<li><strong>Each grade is for one view,</strong> based only on the damage visible in it, not for the whole sweetpotato.</li>
+<li><strong>How the grades were set is only partly documented.</strong> A <a href="https://www.vision-systems.com/non-factory/article/55055960/automated-vision-system-sorts-and-grades-sweet-potatoes">trade
+article</a>
+says &quot;trained people&quot; graded the grocery-store sweetpotatoes. It doesn't say how many people there were,
+which standard they used or how often they agreed. Nothing I could read says who graded the research-station
+ones.</li>
+<li><strong>Some details don't match.</strong> For the grocery-store group, the article describes 285 images and four
+categories, but the dataset has 232 images and three grades. The images or labels may have changed since
+the article.</li>
+<li><strong>There are no IDs for individual sweetpotatoes.</strong> I kept each video in only one part of the data, as the
+dataset's authors advise. A research-station sweetpotato could still be in more than one video. The
+grocery-store group came from a different source, so I used it as the final test.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Set the rules first.</strong> I committed the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/24-vegetable-quality/PRD.md">PRD</a> before any code or photo download. I approved the
+<code>py7zr</code> install, the check and the scored run. The grocery-store photos were scored once.</li>
+<li><strong>Checked the files before using them.</strong> The archive's MD5 code matched Zenodo's. Only its 2,800 photo and
+label files were extracted, after checking every path. No photos were exact copies of photos from another
+video. All 3,700 outlines were usable.</li>
+<li><strong>Compared two methods, trained only on research-station views:</strong>
+<ul>
+<li><strong>Simple measurements:</strong> LightGBM on 22 numbers for shape, colour and texture.</li>
+<li><strong>Small image model:</strong> MobileNetV3-Small turns each view into 576 numbers, then logistic regression
+scores it. Its ImageNet weights weren't changed. ImageNet has its own terms, so check them before
+commercial use.</li>
+</ul>
+</li>
+<li><strong>Chose settings and cut-offs using only research-station views,</strong> with each video kept separate. Each
+method's cut-off was set to catch at least 90% of defective research-station views.</li>
+<li><strong>Tested the code on made-up data.</strong> With planted repeats, mixing video frames gave a perfect AUC (1.00)
+even though there was nothing real to learn. Keeping videos separate gave 0.43 (chance is 0.50). Both
+methods found the planted damage. When the real research-station labels were shuffled, neither method
+found a pattern (AUC 0.505 and 0.496).</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<h3>1. The new source made a much bigger difference than mixing frames</h3>
+<p><img src="../assets/img/casebook-vegetable-quality-auc.png" alt="How the test data affects AUC" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>AUC</th>
+<th>Random frames</th>
+<th>Separate videos</th>
+<th><strong>New source (grocery store)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple measurements</td>
+<td>0.931</td>
+<td>0.902</td>
+<td><strong>0.665</strong></td>
+</tr>
+<tr>
+<td>Small image model</td>
+<td>0.929</td>
+<td>0.901</td>
+<td><strong>0.766</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>With frames mixed at random, both scores were about 0.03 higher.</strong> The same sweetpotato could then be in
+both training and test data, which the dataset's authors warn about. The separate-video scores may be
+slightly too high, because I used them to choose settings.</li>
+<li><strong>The new source lowered them much more:</strong> by 0.238 for the measurements and 0.134 for the image model. Good
+results at one source didn't carry over to another, even when videos were kept separate.</li>
+<li><strong>The two methods were almost tied on the research-station views,</strong> so I didn't expect the image model to
+pass test 1. On the new source, its AUC was 0.102 higher. I haven't tested why.</li>
+</ul>
+<p>Average precision on the grocery-store views was 0.907 for the image model and 0.870 for the measurements.
+Those numbers may look high, but <strong>75% of the views are defective</strong>, so ranking them at random would give about
+0.75.</p>
+<h3>2. The image model missed about half of the defective views</h3>
+<p><img src="../assets/img/casebook-vegetable-quality-flags.png" alt="Defective views caught and good views wrongly flagged" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Grocery-store views</th>
+<th>Defective views caught</th>
+<th>Good views wrongly flagged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple measurements</td>
+<td>23.9% (18.8% to 29.3%)</td>
+<td>3.7% (0.6% to 7.6%)</td>
+</tr>
+<tr>
+<td><strong>Small image model</strong></td>
+<td><strong>48.6%</strong> (40.2% to 57.3%)</td>
+<td>14.0% (5.6% to 24.1%)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The cut-off didn't work as well on the new source.</strong> In cross-validation on the research-station views, it
+caught 90.0% of defective views and wrongly flagged 23.5% of good ones. Those results may look too good,
+because I used the same scores to choose the cut-off. I didn't adjust the cut-off using grocery-store views.
+Doing that and then scoring the same views would make the result look better than it is.</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Defective grocery-store views caught</th>
+<th>Grade 2 (moderate)</th>
+<th>Grade 3 (severe)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple measurements</td>
+<td>15.2%</td>
+<td>39.2%</td>
+</tr>
+<tr>
+<td><strong>Small image model</strong></td>
+<td>36.6%</td>
+<td><strong>69.8%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Even severe damage was missed in 30% of Grade 3 views.</strong> Most of the defects in the grocery-store group are
+Grade 2, and both methods caught fewer of those. That may help explain the low catch rate. But the two groups
+could also have been graded differently. <strong>I can't tell how much of the drop came from the kinds of damage, how
+the views were graded, the lighting, the camera or the sweetpotatoes themselves.</strong></p>
+<h3>3. The image model was small and fast on a laptop</h3>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th></th>
+<th>Saved file size</th>
+<th>Median time per view</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simple measurements</td>
+<td>0.18 MB</td>
+<td>23.5 ms</td>
+</tr>
+<tr>
+<td><strong>Small image model</strong></td>
+<td>3.85 MB</td>
+<td><strong>9.8 ms</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>I timed 200 grocery-store views on one thread of my laptop's processor. That includes cutting out and
+preparing each view, then scoring it. It <strong>doesn't</strong> include loading the photo or finding the sweetpotato
+in it. The image model was faster than the simple measurements, but I didn't try to speed up the code for the
+measurements. <strong>This doesn't show how fast either method would be on an edge device.</strong></p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Examples, including mistakes</h2>
+<p><img src="../assets/img/casebook-vegetable-quality-examples.png" alt="Random examples of the image model's results" loading="lazy" /></p>
+<p>These grocery-store views were picked at random from each type of result. I didn't choose them by hand. Photos:
+Zhang, Lu and Xu (2025), <a href="https://doi.org/10.5281/zenodo.18100484">DOI 10.5281/zenodo.18100484</a>,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cropped and resized, with most of the background
+removed.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I got wrong</h2>
+<p><strong>I expected the dataset's outlines to keep out the background, but they don't fully do that.</strong> I replaced
+everything outside each outline with grey. But most of the 12 examples have thin, dark strips of background
+inside the outline. The image model uses all of the area inside each outline, so <strong>it may have used those
+strips</strong>. They may also have made its results on the new source worse. Colour and texture measurements
+usually leave out the outer edge, but shape is based on the whole outline.</p>
+<p>My made-up check only changed the background <strong>outside</strong> the outline, so it couldn't catch this. I found the
+strips when I looked at the examples after scoring. I added a dated note to the PRD, and <strong>didn't change the
+methods or run the test again</strong>. The case study doesn't show how often this happens in the full dataset, or
+how much it affects the scores.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<ol>
+<li><strong>Don't use this model to sort sweetpotatoes from a new source.</strong> It missed about half of the defective
+views. If you only checked what it flagged, you'd miss too much damage.</li>
+<li><strong>Don't rely on results from a single source.</strong> For both methods, an AUC of about 0.90 fell to 0.77 or
+less.</li>
+<li><strong>Before trying again, collect and label views from each new source.</strong> Use some to set the cut-off, and
+keep others separate to test it. <strong>The grocery-store views in this dataset can't be used as a new test
+again.</strong></li>
+<li><strong>Use tighter outlines, and check them before training.</strong> Also test whether a model can predict the grade
+using only the edge of each view. If it can, it may be using the background.</li>
+<li><strong>Have several people grade the same views</strong> using a written standard, and report how often they agree. Give
+each sweetpotato an ID, so that views of the same one can be kept together.</li>
+<li><strong>Only then try it on a real edge device,</strong> including how well and how quickly it finds each sweetpotato.</li>
+</ol>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What this can't show</h2>
+<ul>
+<li><strong>How good a whole sweetpotato is.</strong> Grades are for single views, and damage may be on another side.</li>
+<li><strong>Whether the grades are right, or whether both groups were graded the same way.</strong> Nobody checked the grades
+for this project.</li>
+<li><strong>Why the scores dropped,</strong> or why the image model did better on the new source. The source, freshness,
+lighting, camera, image size and types of damage all differ between the groups. The grading may differ too.</li>
+<li><strong>How it would work with other vegetables, farms, cameras or sorting lines.</strong> This project has one vegetable
+and two sources. The dataset doesn't cover India, where Ninjacart works.</li>
+<li><strong>How well it finds sweetpotatoes in a photo.</strong> The outlines were already provided. A real system would also
+need to find each one, which would add time and mistakes.</li>
+<li><strong>Size, weight, damage inside the sweetpotato, food safety or shelf life.</strong></li>
+<li><strong>Speed, power use or heat on a real edge device.</strong></li>
+</ul>
+<p><strong>About the intervals:</strong> they resample whole grocery-store videos. They don't cover labelling mistakes, other
+sources or training the models again. The 19 videos may not represent other grocery stores.</p>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/24-vegetable-quality/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Can we trust scores from public scam-message datasets? | Akshay Dhar</title>
+  <meta name="description" content="A check of the data, not a scam detector. A words model scored 0.931 average precision, or 0.895 when near-copies were kept together. Formatting alone gave 85% of the gain above chance, and 92.8% of the messages have a copy or near-copy in another well-known dataset. A high score here isn&#x27;t good evidence that a model detects scams.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 22</p>
+    <h1 class="cs-title">Can we trust scores from public scam-message datasets?</h1>
+    <p class="cs-sub">Checking what a high score really means, using 5,971 labelled text messages</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/22-scam-benchmark-audit/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/22-scam-benchmark-audit">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-scam-benchmark-audit.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>SMS Phishing Dataset (Mishra and Soni, Mendeley Data) and UCI SMS Spam Collection</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat"><b>0.931 → 0.895</b><span>average precision for the words model when near-copies are kept together (0.036 lower)</span></div><div class="pstat"><b>85%</b><span>of the words model&#x27;s gain above chance came from a model that saw only formatting, not words</span></div><div class="pstat warn"><b>92.8%</b><span>of messages have a copy or near-copy in UCI&#x27;s dataset, so training on one and testing on the other isn&#x27;t fair</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Text Analysis for Fraud Detection&quot; (CloudSEK) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with CloudSEK.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result:</strong> <strong>a high score on this dataset isn't good evidence that a model detects scams.</strong> A words model
+scored <strong>0.931</strong> (average precision, or AP). But near-copies raised that score, and a model that saw only
+formatting, <strong>not words</strong>, got most of the way there. Also, <strong>92.8%</strong> of the messages have a copy or near-copy
+in another well-known dataset.</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Question (answer rules set in advance)</th>
+<th>Result (90% interval)</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Do near-copies raise the score?</strong></td>
+<td>AP fell from 0.931 to 0.895 when near-copies were kept together: <strong>0.036 lower</strong> (0.021 to 0.055)</td>
+<td><strong>Near-copies raised the score</strong></td>
+</tr>
+<tr>
+<td><strong>2. How much of the score can style alone give?</strong></td>
+<td>Formatting alone gave <strong>85%</strong> of the words model's gain above chance (80% to 89%)</td>
+<td><strong>Style alone gives at least half of the gain</strong></td>
+</tr>
+<tr>
+<td><strong>3. Do shared messages depend on the label?</strong></td>
+<td>UCI has copies or near-copies of 95.6% of normal messages and 76.2% of smishing messages, a <strong>19.4-point</strong> gap (the rule needed 50)</td>
+<td><strong>Not shown by this check</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>This is a check of the data, not a scam detector.</strong> It had no overall pass or fail. I'm not recommending any of
+its models for use.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Why I checked the data instead of building a detector</h2>
+<p>The brief asks for fraud to be found in millions of chat messages. I looked for real labelled messages with a
+clear licence that could be tested fairly, and didn't find a dataset that fitted:</p>
+<ul>
+<li><strong>Mendeley's SMS dataset</strong> labels smishing (text-message phishing) separately from spam. But its method says:
+&quot;Label the data based on the source of extraction.&quot; If that's how the labels were set, a model could
+score well just by recognising each source's style.</li>
+<li><strong>UCI's SMS dataset</strong> labels spam, not scams. Its listing shows that most of its normal messages, and many of
+its spam messages, came from sources with only one of those labels.</li>
+<li><strong>Labelled WhatsApp and Telegram messages from Brazil</strong> are closer to the brief, but they're sensitive and
+their repository has no licence. They aren't used here.</li>
+</ul>
+<p>So I asked a question I could answer: <strong>what could make a score on this data look better than it should?</strong> My
+&quot;Is This a Scam?&quot; project is different: it uses an AI model to check one message at a time.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th></th>
+<th>Mendeley (main dataset)</th>
+<th>UCI (used only to find shared messages)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Messages</strong></td>
+<td>5,971: 4,844 ham (normal), 489 spam, 638 smishing</td>
+<td>5,574: 4,827 ham, 747 spam</td>
+</tr>
+<tr>
+<td><strong>Credit</strong></td>
+<td>Mishra and Soni, <em>SMS Phishing Dataset for Machine Learning and Pattern Recognition</em>, <a href="https://doi.org/10.17632/f45bkkt8pr.1">DOI 10.17632/f45bkkt8pr.1</a></td>
+<td><em>SMS Spam Collection</em>, <a href="https://doi.org/10.24432/C5CC84">DOI 10.24432/C5CC84</a></td>
+</tr>
+<tr>
+<td><strong>Listed licence</strong></td>
+<td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Content identified as belonging to someone else may need separate permission.</td>
+<td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>I simplified the messages to look for copies, but only on my computer. <strong>I don't share the data, messages, phrases
+or words from the models.</strong> This isn't legal advice.</p>
+<p><strong>Task:</strong> smishing against everything else (ham and spam). Ranking messages at random would give an AP of about
+<strong>0.107</strong>, because 10.7% of them are smishing.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Set the rules first.</strong> I committed the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/22-scam-benchmark-audit/PRD.md">PRD</a> before writing any code, and before saving or opening
+either dataset. An earlier link check had fetched the UCI file without saving or opening it, and the PRD says
+so. I approved the checks and the full analysis separately.</li>
+<li><strong>Planted both problems in made-up data.</strong> In one set, each template had a random label, so only copies could
+help. A random split gave an AP of 1.00. Keeping copies together brought it down to 0.23 (chance: 0.24). In
+the other, only capital letters showed the label. The formatting model found it, and the words model didn't.</li>
+<li><strong>Looked for near-copies.</strong> I replaced links, email addresses and numbers with standard ones. Then I grouped
+messages that were at least 0.80 similar, using short groups of characters.</li>
+<li><strong>Compared two ways of splitting the data.</strong> One was random, and the other kept each near-copy group together.
+I repeated both with the same 10 random seeds.</li>
+<li><strong>Compared two models with fixed settings:</strong>
+<ul>
+<li><strong>Words:</strong> logistic regression using words and pairs of words, with capital letters ignored.</li>
+<li><strong>Formatting:</strong> LightGBM using 19 numbers such as length, punctuation, capitals and spacing, but no words.</li>
+</ul>
+</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<p><img src="../assets/img/casebook-scam-benchmark-audit-scores.png" alt="Scores with each model and split" loading="lazy" /></p>
+<h3>1. Keeping near-copies together lowered the score</h3>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Words model</th>
+<th>AP</th>
+<th>F1 (cut-off 0.5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Random split</td>
+<td><strong>0.931</strong></td>
+<td>0.824</td>
+</tr>
+<tr>
+<td>Near-copies kept together</td>
+<td>0.895</td>
+<td>0.808</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a random split, copies of the same message can be in both the training and test data. <strong>444 messages</strong> have
+an exact copy after simplifying. Including near-copies, 1,159 messages are in 386 groups of two or more. The
+largest group has 20.</p>
+<p>The size of the drop depends on how near-copies are defined. It was <strong>0.055</strong> with a looser cut-off (0.70) and
+<strong>0.022</strong> with a stricter one (0.90). I chose 0.80 before seeing any results.</p>
+<h3>2. Style alone got most of the way there</h3>
+<p>When near-copies were kept together, the formatting model's AP was <strong>0.779</strong>, against 0.895 for the words model.
+That's <strong>85%</strong> of the words model's gain above chance. <strong>This doesn't prove that the models recognise where
+messages came from.</strong> Scams may really use more links, numbers and capitals. But it shows that a high score
+doesn't have to come from understanding what a message says.</p>
+<p>Style mattered less for telling smishing from spam, but it still mattered. On those 1,127 messages, the
+formatting model's AP was 0.778, and the words model's was 0.936 (chance: 0.566). That's 57% of the gain above
+chance. This comparison has no interval, and it doesn't affect question 2's answer.</p>
+<h3>3. Most Mendeley messages are also in UCI</h3>
+<p><img src="../assets/img/casebook-scam-benchmark-audit-uci_overlap.png" alt="Overlap with UCI" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Mendeley label</th>
+<th>Exact copy in UCI</th>
+<th>Exact copy or near-copy</th>
+<th>UCI label of every match</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ham</td>
+<td>90.4%</td>
+<td><strong>95.6%</strong></td>
+<td>Ham</td>
+</tr>
+<tr>
+<td>Spam</td>
+<td>71.6%</td>
+<td>86.7%</td>
+<td>Spam</td>
+</tr>
+<tr>
+<td>Smishing</td>
+<td>61.6%</td>
+<td>76.2%</td>
+<td><strong>Spam</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>My rule looked for a 50-point gap between normal and smishing messages. The gap was 19.4 points, so the answer is
+<strong>&quot;Not shown by this check&quot;</strong>. That doesn't show that the labels are independent of the source. It also <strong>misses
+the main finding:</strong> 5,540 of the 5,971 messages (<strong>92.8%</strong>) have a copy or near-copy in UCI. <strong>Training on one
+dataset and testing on the other wouldn't be a fair test.</strong> A match doesn't show which dataset a message came
+from first, or whether both got it from somewhere else.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I got wrong</h2>
+<p><strong>My plan relied too much on one sentence in the listing.</strong> I took it to mean that each message's label depended
+on its source. The overlap suggests that isn't the whole explanation. 486 of the 638 smishing messages match
+messages that UCI labels simply as &quot;spam&quot;, and UCI's file doesn't say where each one came from. So for those
+messages, the listing doesn't explain how smishing was separated from spam. It mentions two papers that might,
+but I haven't read them.</p>
+<p><strong>After seeing the results, I also checked which labels were mixed in near-copy groups.</strong> This didn't change any
+of the answers. All 55 groups with more than one label mix spam and smishing (174 messages). The labels may be
+inconsistent, or my grouping may be too broad. I didn't read the messages, so I can't tell which.</p>
+<p>I added these points to the PRD in a dated note. The conclusion still holds: the listing raises doubts about the
+labels, and I can't tell how smishing and spam were separated. <strong>These results can't show that a model detects
+scams.</strong></p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Before trusting a scam-detection score</h2>
+<ol>
+<li><strong>Find out how the labels were made.</strong> Who chose them, what were the rules, and did different people agree?</li>
+<li><strong>Check that each source has both scam and normal messages.</strong> Otherwise, a model can learn the source.</li>
+<li><strong>Look for copies between the training and test data,</strong> including when they come from different datasets.</li>
+<li><strong>Keep near-copies together,</strong> and show how much the score changes.</li>
+<li><strong>Test a model that sees only style.</strong> If it scores nearly as well, find out why before relying on the score.</li>
+<li><strong>Check near-copies that have different labels.</strong> They could show that the labels are inconsistent.</li>
+<li><strong>Have people check a sample of the labels,</strong> without showing them the original labels.</li>
+<li><strong>Test on newer messages from a separate source,</strong> including plenty of normal ones to measure false alarms.</li>
+</ol>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What this can't show</h2>
+<ul>
+<li><strong>Whether any model can detect scams,</strong> on these messages or any others.</li>
+<li><strong>Why the scores are high or low.</strong> Copies, style and label problems may overlap, and I haven't separated their
+effects.</li>
+<li><strong>Every copy.</strong> Rewritten or translated messages may be missed, and similar messages that aren't copies may be
+grouped together.</li>
+<li><strong>Whether the labels are right.</strong> Nobody checked them for this project.</li>
+<li><strong>How this applies to chat apps, other languages or recent scams.</strong> These are SMS messages. UCI is listed as
+2011 data, and most Mendeley messages have a copy or near-copy there.</li>
+<li><strong>How it would work on millions of messages.</strong> There are fewer than 12,000 here, with a lot of overlap.</li>
+</ul>
+<p><strong>About the intervals:</strong> they resample groups of near-copies, but don't train the models again. They also don't
+cover how the data was collected or labelled. Question 3 counts every message, so it has no interval.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Privacy</h2>
+<p>Messages may contain personal details. I don't publish any messages, phrases or words from the models. Results are
+totals and averages. Results for individual messages don't include their text, and they stay on my computer.</p>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/22-scam-benchmark-audit/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

@@ -13,6 +13,8 @@ Personal portfolio of Akshay Dhar, AI Product Manager. A plain static site: HTML
   - `rbi-circular-radar.html`: personal project, with its [PRD](https://github.com/AKSHAYKUMARDHAR/RBI-Circular-Radar/blob/main/docs/PRD.md) and [live digest](https://akshaykumardhar.github.io/RBI-Circular-Radar/)
   - `why-did-it-drop.html`: personal project, with its [PRD](https://github.com/AKSHAYKUMARDHAR/Why-Did-It-Drop/blob/main/docs/PRD.md) and [benchmark explorer](https://akshaykumardhar.github.io/Why-Did-It-Drop/)
   - `ship-or-kill.html`: personal project, with its [PRD](https://github.com/AKSHAYKUMARDHAR/Ship-or-Kill/blob/main/docs/PRD.md) and [live tool](https://akshaykumardhar.github.io/Ship-or-Kill/)
+  - `data-science-casebook.html`: seven data-science projects. It links to the `casebook-*.html` pages, which are built
+    by `publish/build_pages.py` in the private Casebook repo, so don't edit them here
   - `safe-to-bill.html`: personal project, with its [PRD](https://github.com/AKSHAYKUMARDHAR/Safe-to-Bill/blob/main/docs/PRD.md) and [results explorer](https://akshaykumardhar.github.io/Safe-to-Bill/)
 
 ## Edit content
