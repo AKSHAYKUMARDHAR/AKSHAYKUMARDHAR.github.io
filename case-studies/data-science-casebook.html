@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Data Science Casebook | Akshay Dhar</title>
-  <meta name="description" content="Eight data-science projects on real public data, including the ones that failed.">
+  <meta name="description" content="Eleven data-science projects on real public data, including the ones that failed.">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@
     <a class="cs-back" href="../index.html#projects">← Back to portfolio</a>
     <p class="eyebrow">Personal projects · Nov–Dec 2026</p>
     <h1 class="cs-title">Data Science Casebook</h1>
-    <p class="cs-sub">Eight data-science projects on real public data, including the ones that failed.</p>
+    <p class="cs-sub">Eleven data-science projects on real public data, including the ones that failed.</p>
     <p>Each project starts from a problem brief in Scaler's DSML project catalogue. I built them with Claude Code. They
     aren't affiliated with Scaler or any company named in a brief. Some numbers are missing because the other projects
     aren't published.</p>
@@ -76,6 +76,28 @@
           <a class="btn btn-primary btn-sm" href="casebook-bot-traffic.html">Case study</a>
           <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/12-bot-traffic/PRD.md">PRD</a>
           <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/12-bot-traffic">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 14 · 1 of 2 gates passed</span>
+        <h3>Where and when will people need a ride, and which routes are steady enough to plan for?</h3>
+        <p class="sub">Forecast hourly ride-hail pickups a week ahead in 150 New York zones, then checked whether summer&#x27;s busiest morning routes held up in September. LightGBM didn&#x27;t beat a weighted four-week average, so that gate failed. 19 of the top 20 routes held up, so that gate passed, but they&#x27;re small and only leads for research.</p>
+        <div class="pstats"><div class="pstat warn"><b>14.4% vs 14.2%</b><span>forecast error (WAPE) in September: LightGBM vs a weighted four-week average; gate failed</span></div><div class="pstat"><b>19 / 20</b><span>of summer&#x27;s busiest morning routes were still in September&#x27;s top 20 (bar: 14); gate passed</span></div><div class="pstat warn"><b>38-87 trips</b><span>per three-hour morning on the top 20 routes: leads for research, not proof a shuttle would work</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-mobility-demand.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/14-mobility-demand/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/14-mobility-demand">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
+        <span class="badge">Project 15 · 1 of 3 tests passed</span>
+        <h3>Can a route plan be efficient and still match how experienced drivers work?</h3>
+        <p class="sub">A planner that keeps each zone&#x27;s stops together matched drivers&#x27; routes 16.5% more closely than the best of three simpler planners. But it failed two of three tests: planned travel time narrowly missed its limit, and it was late at 6.1% of stops with a delivery window, vs 1.6% for drivers. It isn&#x27;t ready for a pilot.</p>
+        <div class="pstats"><div class="pstat"><b>16.5%</b><span>lower (better) score for matching drivers than the best of three simpler planners; test 1 passed</span></div><div class="pstat warn"><b>6.1% vs 1.6%</b><span>of stops with a delivery window reached late: the plan vs drivers&#x27; routes, both simulated; test 3 failed</span></div><div class="pstat warn"><b>Failed 2 of 3</b><span>planned time was 4.93% higher, but the top of its interval was 5.07% (limit 5%), so test 2 failed too</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-route-planning.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/15-route-planning/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/15-route-planning">Code</a>
         </div>
       </article>
       <article class="card pcard">
@@ -123,6 +145,17 @@
         </div>
       </article>
       <article class="card pcard">
+        <span class="badge">Project 23 · 1 of 3 tests passed</span>
+        <h3>Does an optimised shuttle network beat a simple one, and how many riders would need to switch?</h3>
+        <p class="sub">Two of three tests failed. The optimised network reached 3.1% more May trips than a simple greedy one, but it needed to reach at least 5% more. Greedy&#x27;s plan held up the next month, but about 74% of its reachable trips would need to switch to fill half its seats, against a limit of 10%. Don&#x27;t pilot it based on ride-hail trips alone.</p>
+        <div class="pstats"><div class="pstat warn"><b>74%</b><span>of greedy&#x27;s reachable trips would need to switch to fill half its seats (limit: 10%)</span></div><div class="pstat warn"><b>+3.1%</b><span>May trips reached by the optimised network compared with greedy (it needed +5%)</span></div><div class="pstat"><b>−2.8%</b><span>greedy&#x27;s reach in May compared with its plan (within the 10% limit)</span></div></div>
+        <div class="plinks">
+          <a class="btn btn-primary btn-sm" href="casebook-shuttle-network.html">Case study</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/23-shuttle-network/PRD.md">PRD</a>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/23-shuttle-network">Code</a>
+        </div>
+      </article>
+      <article class="card pcard">
         <span class="badge">Project 24 · 2 of 3 tests passed</span>
         <h3>Can a small model spot damaged sweetpotatoes from a source it hasn&#x27;t seen?</h3>
         <p class="sub">Two of three tests passed, but not the one for catching damage. On grocery-store sweetpotatoes, a small image model beat simple measurements (AUC 0.766 vs 0.665). It took 9.8 ms per view on a laptop, but caught only 49% of defective views, and the minimum was 80%. Don&#x27;t use it for a new source. Its AUC was 0.901 on held-out videos from the research station.</p>
@@ -135,7 +168,7 @@
       </article>
     </div>
 
-    <p class="cs-note">For projects 18, 19, 22 and 24, I committed the PRD before the code. For 01, 06, 12 and 17, the PRD was
+    <p class="cs-note">For projects 14, 15, 18, 19, 22, 23 and 24, I committed the PRD before the code. For 01, 06, 12 and 17, the PRD was
     committed together with the results, so Git can't show which came first.</p>
   </main>
 

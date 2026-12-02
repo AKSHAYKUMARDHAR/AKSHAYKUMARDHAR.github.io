@@ -153,8 +153,8 @@ window.CONTENT = {
     {
       title: "Data Science Casebook",
       badge: "Personal projects · Nov–Dec 2026",
-      sub: "Eight data-science projects on real public data, based on problem briefs from a course catalogue. They cover marketing, cybersecurity, fraud, recommendations and computer vision, and the failed tests are included.",
-      stats: [{"num": "8", "label": "projects, each with its own PRD, code and case study"}, {"num": "56% vs 13%", "label": "of later-exploited security flaws caught by patching 5% first: model vs severity score"}, {"num": "6 of 7", "label": "projects with pass marks missed at least one; the eighth is a data check", "warn": true}],
+      sub: "Eleven data-science projects on real public data, based on problem briefs from a course catalogue. They cover marketing, cybersecurity, fraud, recommendations and computer vision, and the failed tests are included.",
+      stats: [{"num": "11", "label": "projects, each with its own PRD, code and case study"}, {"num": "56% vs 13%", "label": "of later-exploited security flaws caught by patching 5% first: model vs severity score"}, {"num": "9 of 10", "label": "projects with pass marks missed at least one; the eleventh is a data check", "warn": true}],
       tags: ["Uplift modelling", "Recommender systems", "Fraud detection", "Computer vision", "NLP", "Evaluation"],
       caseStudy: "case-studies/data-science-casebook.html",
       github: "https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook"

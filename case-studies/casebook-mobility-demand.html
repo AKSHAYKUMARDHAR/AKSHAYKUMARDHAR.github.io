@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Where and when will people need a ride, and which routes are steady enough to plan for? | Akshay Dhar</title>
+  <meta name="description" content="Forecast hourly ride-hail pickups a week ahead in 150 New York zones, then checked whether summer&#x27;s busiest morning routes held up in September. LightGBM didn&#x27;t beat a weighted four-week average, so that gate failed. 19 of the top 20 routes held up, so that gate passed, but they&#x27;re small and only leads for research.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 14</p>
+    <h1 class="cs-title">Where and when will people need a ride, and which routes are steady enough to plan for?</h1>
+    <p class="cs-sub">Week-ahead demand forecasts and commuter routes from 83 million real New York ride-hail trips</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/14-mobility-demand/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/14-mobility-demand">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-mobility-demand.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>NYC TLC high-volume for-hire vehicle trips, June-September 2026 (83.2 million trips)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat warn"><b>14.4% vs 14.2%</b><span>forecast error (WAPE) in September: LightGBM vs a weighted four-week average; gate failed</span></div><div class="pstat"><b>19 / 20</b><span>of summer&#x27;s busiest morning routes were still in September&#x27;s top 20 (bar: 14); gate passed</span></div><div class="pstat warn"><b>38-87 trips</b><span>per three-hour morning on the top 20 routes: leads for research, not proof a shuttle would work</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Mobility Patterns&quot; (SWVL) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with SWVL, Uber or Lyft.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result:</strong> One test failed and one passed.</p>
+<ul>
+<li><strong>Forecasting failed.</strong> My LightGBM model didn't beat a simple weighted average of the last four weeks. Its
+error (WAPE) was <strong>14.4%</strong>, against <strong>14.2%</strong> for the average, and it needed to be at least 10% lower. It
+also forecast <strong>6.5%</strong> too few pickups in total (limit: 5%).</li>
+<li><strong>Route stability passed.</strong> <strong>19 of the 20</strong> busiest summer morning routes were still in September's top 20
+(bar: 14). But these routes are small: the busiest averages 87 trips over three hours. They're worth
+researching, but they don't show that a shuttle would work.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The question</h2>
+<p>A shared-shuttle operator plans its vehicles and routes about a week ahead. <strong>Can a model forecast demand
+better than simple rules, and are the busiest commuter routes steady enough to look into?</strong></p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p><strong><a href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">NYC Taxi &amp; Limousine Commission</a></strong> trips
+from large app-based ride services, June–September 2026. I kept <strong>83.2 million</strong> trips, leaving out 4,655
+that fell outside the file's month or had no known pickup zone in the city.</p>
+<p><strong>Terms:</strong> NYC Open Data's <a href="https://www.nyc.gov/opendata/get-started/FAQs">FAQ</a> says, &quot;There are no
+restrictions on the use of Open Data.&quot; <strong>I haven't confirmed that this covers the monthly files on the
+commission's site, which I used.</strong> No page I read names a licence. nyc.gov's <a href="https://www.nyc.gov/main/terms-of-use">terms of use</a> say that information on NYC.gov belongs to the City and that &quot;All rights are reserved&quot;. They don't mention data files. I don't share the trip files. This isn't
+legal advice.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Set the rules first.</strong> I committed the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/14-mobility-demand/PRD.md">PRD</a> before any analysis code or trip counts, and the code
+before the one scored run. In between, I tested the code without displaying any September results. I also
+changed data from inside the 7-day window and checked that the inputs stayed the same for four sample hours.</li>
+<li><strong>Forecasting:</strong> hourly pickups 7 days ahead in the 150 zones that were busiest in June–August, covering
+86% of that period's pickups. The model trained on 29 June–31 August and was tested on all of September
+(18.1 million pickups), without retraining. I didn't tune its settings.</li>
+<li><strong>Routes:</strong> weekday trips between 7:00 and 9:59 am, 2 to 15 miles long, between different zones. Three
+holidays and the airports are excluded. I compared June–August's top 20 with September's.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<h3>Forecasting</h3>
+<p><img src="../assets/img/casebook-mobility-demand-wape.png" alt="Forecast error" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>September 2026, 150 zones</th>
+<th>WAPE</th>
+<th>Total forecast vs actual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1: same hour last week</td>
+<td>16.1%</td>
+<td>−2.3%</td>
+</tr>
+<tr>
+<td>B2: average of the last four weeks</td>
+<td>14.4%</td>
+<td>−4.9%</td>
+</tr>
+<tr>
+<td><strong>B3: weighted average of the last four weeks</strong></td>
+<td><strong>14.2%</strong></td>
+<td>−4.2%</td>
+</tr>
+<tr>
+<td>LightGBM</td>
+<td>14.4% ✗</td>
+<td><strong>−6.5%</strong> ✗</td>
+</tr>
+</tbody>
+</table></div>
+<p>Compared with B3, the model's error was 1.4% <strong>higher</strong>. The 90% interval runs from 3.7% worse to 0.9%
+better, so this test doesn't show a clear difference between them.</p>
+<ul>
+<li><strong>Every method forecast too few pickups.</strong> One possible reason is that September was busier than the
+summer weeks they relied on. For LightGBM, minimising absolute error can also lower the total forecast. I
+haven't tested either explanation.</li>
+<li><strong>On Labor Day, every method struggled.</strong> WAPE was 28% for LightGBM and 31% to 32% for the baselines. This
+check wasn't in the PRD. One holiday isn't enough to say the model handles holidays better.</li>
+</ul>
+<h3>Routes</h3>
+<p><img src="../assets/img/casebook-mobility-demand-routes.png" alt="Top 20 routes" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Top five summer routes</th>
+<th>Trips per morning, June–August</th>
+<th>September</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saint Albans → Jamaica</td>
+<td>87</td>
+<td>89</td>
+</tr>
+<tr>
+<td>Baisley Park → Jamaica</td>
+<td>72</td>
+<td>78</td>
+</tr>
+<tr>
+<td>TriBeCa/Civic Center → West Chelsea/Hudson Yards</td>
+<td>69</td>
+<td>76</td>
+</tr>
+<tr>
+<td>South Ozone Park → Jamaica</td>
+<td>62</td>
+<td>63</td>
+</tr>
+<tr>
+<td>Bay Ridge → Sunset Park West</td>
+<td>52</td>
+<td>56</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The ranking held up.</strong> Only Yorkville West → Midtown Center dropped out of the top 20 (39 to 34 trips
+per morning). Five of the 20 routes end in Jamaica.</li>
+<li><strong>The numbers are small.</strong> The 20 routes average 38 to 87 trips per morning, or about 13 to 29 an hour.
+Each zone covers a whole neighbourhood, so those trips may start in different places and at different
+times.</li>
+<li><strong>Few riders asked to share.</strong> In June–August, 0.2% to 6.1% of trips on these routes had a shared-ride
+request. That depends on price and on whether the app offered sharing, so it doesn't show whether people
+would share a shuttle.</li>
+<li><strong>These are short trips.</strong> Median distances are 2.5 to 3.9 miles, close to my 2-mile minimum. A different
+minimum could change the list, and I haven't tested that.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<ol>
+<li><strong>Use the weighted four-week average (B3) for now,</strong> not the LightGBM model. I identified B3 as the best
+baseline using September's results, and B2 was close behind. Check both on new data, and plan holidays
+separately.</li>
+<li><strong>Treat the 19 steady routes as leads for research, not routes to launch.</strong> Before any pilot, find out
+where people start and finish within each zone, when they travel, how they travel now and what they would
+pay.</li>
+</ol>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What this can't show</h2>
+<ul>
+<li>Demand for buses, the subway or other travel, or demand outside New York.</li>
+<li>People who wanted a ride but didn't get one, because the data includes only completed trips.</li>
+<li>Whether riders would switch to a shuttle, or whether a route would make money.</li>
+<li>Whether these results hold beyond this summer and September.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I'd do next</h2>
+<ul>
+<li>Test the baselines on October and later months, with the bar set first.</li>
+<li>Test whether holidays, weather, events and the September change improve forecasts, using more than one
+year of data.</li>
+<li>Compare the routes with existing bus and subway service, then ask commuters about them.</li>
+</ul>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/14-mobility-demand/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>

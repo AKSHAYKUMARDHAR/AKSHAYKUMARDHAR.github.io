@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Can a route plan be efficient and still match how experienced drivers work? | Akshay Dhar</title>
+  <meta name="description" content="A planner that keeps each zone&#x27;s stops together matched drivers&#x27; routes 16.5% more closely than the best of three simpler planners. But it failed two of three tests: planned travel time narrowly missed its limit, and it was late at 6.1% of stops with a delivery window, vs 1.6% for drivers. It isn&#x27;t ready for a pilot.">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 15</p>
+    <h1 class="cs-title">Can a route plan be efficient and still match how experienced drivers work?</h1>
+    <p class="cs-sub">Testing a zone-by-zone route planner on 3,052 real Amazon delivery routes</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/15-route-planning/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/15-route-planning">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-route-planning.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov 2026</p></div>
+      <div><h4>Data</h4><p>2021 Amazon Last Mile Routing Research Challenge, evaluation set (3,052 routes, CC BY-NC 4.0)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat"><b>16.5%</b><span>lower (better) score for matching drivers than the best of three simpler planners; test 1 passed</span></div><div class="pstat warn"><b>6.1% vs 1.6%</b><span>of stops with a delivery window reached late: the plan vs drivers&#x27; routes, both simulated; test 3 failed</span></div><div class="pstat warn"><b>Failed 2 of 3</b><span>planned time was 4.93% higher, but the top of its interval was 5.07% (limit 5%), so test 2 failed too</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Route Optimization&quot; (Ninjacart) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with Ninjacart or Amazon.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result:</strong> The plan <strong>failed overall: it passed one of three tests, and all three had to pass.</strong> Keeping each
+zone's stops together matched drivers' routes more closely than the other planners. But it added slightly too
+much planned travel time, and it was late for far more delivery windows than the drivers' routes. It isn't
+ready for a pilot.</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Test</th>
+<th>Result (90% interval)</th>
+<th>Pass mark</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Match with drivers: D's score vs the best of A–C (C)</td>
+<td><strong>16.5% lower, which is better</strong> (15.8% to 17.2%)</td>
+<td>at least 10% lower, interval above zero</td>
+<td>✓ Pass</td>
+</tr>
+<tr>
+<td>2. Planned travel time: D vs B</td>
+<td><strong>4.93% more</strong> (4.78% to <strong>5.07%</strong>)</td>
+<td>no more than 5%, including the top of the interval</td>
+<td>✗ Fail</td>
+</tr>
+<tr>
+<td>3. Late stops: D vs drivers</td>
+<td><strong>4.5 points more</strong> (4.0 to 4.9)</td>
+<td>no more than 1 point, including the top of the interval</td>
+<td>✗ Fail</td>
+</tr>
+</tbody>
+</table></div>
+<p>Test 2 was close. The result itself is under 5%, but the top of its interval is just above it, so it fails the
+rule I set in advance.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The question</h2>
+<p>Software can plan the fastest route, but drivers may not follow it. They know things that estimated travel
+times leave out, such as parking and building access. <strong>Can a simple planner that keeps zones together match
+what drivers did, without adding much planned travel time or missing more delivery windows?</strong></p>
+<p><strong>A trap to avoid:</strong> software that plans with a set of travel times is almost certain to beat drivers when
+it's judged on those same times. So I didn't treat planned time saved against drivers as a benefit. Test 1
+uses the drivers' actual stop order, which the planners never see.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p>The <strong><a href="https://registry.opendata.aws/amazon-last-mile-challenges">2021 Amazon Last Mile Routing Research Challenge</a></strong>
+dataset (<a href="https://doi.org/10.1287/trsc.2022.1173">paper</a>).</p>
+<ul>
+<li>
+<p><strong>Licence:</strong> &quot;Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.&quot; The data is provided under
+<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. This is a non-commercial project. Only totals
+are published, the data isn't redistributed, and Amazon doesn't endorse this project.</p>
+</li>
+<li>
+<p><strong>Citation:</strong> Merchan, Arora, Pachon, Konduri, Winkenbach, Parks and Noszek (2022), <em>Transportation Science</em>.</p>
+</li>
+<li>
+<p><strong>Development:</strong> 13 sample routes, used to check the code.</p>
+</li>
+<li>
+<p><strong>Test:</strong> all 3,052 routes in the evaluation files, with 430,179 stops. 28,354 stops (6.6%) had a delivery
+window. No routes were left out, and none had a quality rating.</p>
+</li>
+<li>
+<p><strong>Not used:</strong> the main training routes. Nothing was trained or tuned.</p>
+</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Four planners:</strong>
+<ul>
+<li><strong>A</strong> always goes to the quickest stop to reach.</li>
+<li><strong>B</strong> starts from A, then searches for a faster route.</li>
+<li><strong>C</strong> does the same as A, but finishes each zone before moving on.</li>
+<li><strong>D (the plan being tested)</strong> starts from C, then searches for a faster route while keeping zones together.</li>
+<li>None of them use delivery windows.</li>
+</ul>
+</li>
+<li><strong>Score:</strong> the challenge's official measure of how closely a plan matches the driver's order. Lower is closer,
+and 0 is an exact match. My faster version matched the official functions in all 39 comparisons.
+<a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/15-route-planning/official_score.py">official_score.py</a> contains the official functions, with their MIT licence.</li>
+<li><strong>Delivery windows:</strong> I simulated the plans and the drivers' routes using the same rules, travel times and
+planned service times.</li>
+<li><strong>Order of work:</strong> I committed the PRD before writing any planning code or downloading the evaluation files.
+Claude Code's permission check blocked the first attempt to run the checks, before anything ran. I then
+changed the code so that it runs no downloaded code and shows every check result. The checks and the scored
+run were each approved before they ran. The <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/15-route-planning/PRD.md">PRD</a> has the details.</li>
+<li><strong>Sample results came first.</strong> They showed how the planners compared on the 13 samples before the scored
+run, and suggested D would miss too many windows. I didn't change the planners, measures or pass marks, and
+scored the evaluation routes once.</li>
+</ul>
+<p>I also expected zones to help, because I remembered that top entries in the 2021 challenge used them. I haven't
+checked the published results.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<p><img src="../assets/img/casebook-route-planning-planners.png" alt="How the planners compare" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>3,052 routes</th>
+<th>Average score</th>
+<th>Planned hours per route</th>
+<th>Late, of stops with a window</th>
+<th>Waiting per route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. Nearest stop</td>
+<td>0.105</td>
+<td>3.34</td>
+<td>7.0%</td>
+<td>13.0 min</td>
+</tr>
+<tr>
+<td>B. Fastest time</td>
+<td>0.084</td>
+<td>2.93</td>
+<td>6.5%</td>
+<td>13.3 min</td>
+</tr>
+<tr>
+<td>C. Nearest, zone by zone</td>
+<td>0.067</td>
+<td>3.43</td>
+<td>6.5%</td>
+<td>12.2 min</td>
+</tr>
+<tr>
+<td><strong>D. Zones first</strong></td>
+<td><strong>0.056</strong></td>
+<td>3.08</td>
+<td>6.1%</td>
+<td>12.7 min</td>
+</tr>
+<tr>
+<td>Drivers' routes</td>
+<td>n/a</td>
+<td>3.27</td>
+<td><strong>1.6%</strong></td>
+<td><strong>3.6 min</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Keeping zones together helped match drivers.</strong> Both zone-based planners (C and D) scored better than A and
+B. A closer match doesn't prove the route is better, because the driver's order might not be the best one.</li>
+<li><strong>All four planners were late more often than the drivers' routes.</strong> D was late for 1,728 of the 28,354 stops
+with a window, against 466 for drivers. It also had more waiting time. None of the planners use windows, and
+drivers may have planned around them. I haven't tested whether that explains the gap.</li>
+<li><strong>D's planned time is lower than the drivers' (3.08 vs 3.27 hours), but that isn't evidence that it saves
+time.</strong> The search was designed to reduce those same estimated times.</li>
+</ul>
+<p><strong>About the confidence intervals:</strong> they resample routes from the same station and day together, across 1,070
+station-days. They don't cover other uncertainty, such as whether the travel times are right or whether the
+results apply in other places.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<p><strong>Don't pilot D.</strong> Its plan was late too often and added slightly too much planned time. The zone result is
+useful for future designs, but it doesn't make up for the two failed tests. Changing D and scoring these same
+routes again wouldn't be a fresh test.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What this can't show</h2>
+<ul>
+<li>Whether any plan would save real time, fuel or money. The travel times are estimates, and no routes were
+driven.</li>
+<li>Why drivers chose their order. Parking, access, traffic and instructions on the day aren't in the data.</li>
+<li>How this would work for Ninjacart. These are Amazon parcel deliveries, not fresh produce in India, and
+spoilage, refrigeration and loading aren't included.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I'd do next</h2>
+<ul>
+<li><strong>Use delivery windows when planning.</strong> That needs a new PRD, and a test on the main training routes, which
+this project didn't use. These evaluation routes are no longer fresh.</li>
+<li><strong>Ask planners and drivers about the differences</strong> before testing anything on the road.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Privacy</h2>
+<p>I publish only totals and averages, not stop locations, individual routes or driver sequences. The check
+results also include 39 score comparisons that use made-up stop orders, listed by sample number and without
+route IDs.</p>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/15-route-planning/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>
