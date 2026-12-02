@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case study: Can a small model find and measure key points on clothes it hasn&#x27;t seen, in places it hasn&#x27;t seen? | Akshay Dhar</title>
+  <meta name="description" content="One of three tests passed. On 980 photos of new items in new places, a small model found 74.3% of key points, only 2.8 points more than copying them from the closest training outline, and 59% of its measurements were within 5% (the minimum was 80%). Don&#x27;t use it to measure clothes. Its low confidence did pick out photos that need checking (AUC 0.85).">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="../index.html"><span class="brand-mark">AD</span><span class="brand-name">Akshay Dhar</span></a>
+      <div class="nav-actions push">
+        <a class="btn btn-ghost btn-sm" href="../index.html#projects">All projects</a>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light and dark theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap cs-main cb-body">
+    <a class="cs-back" href="data-science-casebook.html">← Back to the Casebook</a>
+    <p class="eyebrow">Case study · Data Science Casebook · Project 19</p>
+    <h1 class="cs-title">Can a small model find and measure key points on clothes it hasn&#x27;t seen, in places it hasn&#x27;t seen?</h1>
+    <p class="cs-sub">Key points and measurements on towels, shorts and T-shirts, tested once on new items in new places</p>
+    <p class="print-only muted-sm">Akshay Dhar · akshaykumardhar14@gmail.com · github.com/AKSHAYKUMARDHAR/Data-Science-Casebook</p>
+
+    <div class="cs-links">
+      <a class="btn btn-primary btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/19-apparel-keypoints/PRD.md">Read the PRD</a>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/tree/main/projects/19-apparel-keypoints">Code on GitHub</a>
+      <a class="btn btn-ghost btn-sm" href="../assets/files/case-study-casebook-apparel-keypoints.pdf" download>Download PDF</a>
+    </div>
+
+    <div class="card cs-meta">
+      <div><h4>Project</h4><p>Personal project, built with Claude Code.</p></div>
+      <div><h4>When</h4><p>Nov–Dec 2026</p></div>
+      <div><h4>Data</h4><p>aRTF Clothes (Lips, De Gusseme and wyffels, Zenodo, CC BY 4.0)</p></div>
+    </div>
+
+    <div class="pstats"><div class="pstat warn"><b>74.3% vs 71.5%</b><span>of key points found: small model vs copying the closest training outline (it needed a 10-point lead)</span></div><div class="pstat warn"><b>59%</b><span>of measurements within 5% of the labelled distance (the minimum was 80%)</span></div><div class="pstat"><b>AUC 0.85</b><span>for finding photos that need checking, using the model&#x27;s low confidence (test passed)</span></div></div>
+    <p class="muted-sm cb-credit">Problem brief: &quot;Apparel Keypoint Detection&quot; (High Peak Software) from the Scaler DSML project catalogue. Built independently on public data; no affiliation with High Peak Software or Ghent University.</p>
+
+    <section class="cs-sec">
+      <h2>In short</h2>
+<p><strong>Result: don't use this model to measure clothes.</strong> On 980 test photos of new items in new places, it found
+<strong>74.3%</strong> of key points. That's only <strong>2.8 points</strong> more than copying them from the closest training outline.
+Only <strong>59%</strong> of its measurements were within 5% of the labelled distance, and my minimum was 80%. Its low
+confidence did pick out photos that need checking (<strong>AUC 0.85</strong>).</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Test (rules set in advance)</th>
+<th>Result on the test photos (90% interval)</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Is the model better?</strong> Its hit rate must be at least 10 points higher than the better simple method's, and higher in at least 7 of the 8 test places</td>
+<td><strong>2.8 points higher</strong> (1.9 lower to 6.8 higher): 74.3% vs 71.5%. Higher in <strong>4 of 8</strong> places</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td><strong>2. Are its measurements close enough?</strong> At least 80% within 5% of the labelled distance, and at least 70% in at least 6 of the 8 places</td>
+<td><strong>59.3%</strong> (50.2% to 66.0%). At least 70% in <strong>2 of 8</strong> places</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td><strong>3. Does low confidence show which photos to check?</strong> An AUC of at least 0.70, with the bottom of the interval above 0.60</td>
+<td><strong>0.853</strong> (0.819 to 0.882)</td>
+<td><strong>Pass</strong></td>
+</tr>
+</tbody>
+</table></div>
+    </section>
+
+    <section class="cs-sec">
+      <h2>The problem</h2>
+<p>The brief: &quot;Detect and measure key points on apparel in production lines for quality assurance and
+consistency.&quot; I imagined a camera that photographs each item. A model marks points such as shoulders,
+armpits and corners, then uses them to measure the item. <strong>It needs to work on new items in new places, and
+show when a person should check its result.</strong></p>
+<p><strong>I couldn't test two parts of the brief:</strong></p>
+<ul>
+<li><strong>Real sizes:</strong> the photos have no scale and the dataset has no physical measurements, so I compare each
+predicted distance with the labelled distance, as a percentage.</li>
+<li><strong>A production line:</strong> the photos were taken in homes. Some clothes are wrinkled or have a folded edge or
+corner.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Data</h2>
+<p><strong><a href="https://doi.org/10.5281/zenodo.10875542">aRTF Clothes</a></strong> by Thomas Lips, Victor-Louis De Gusseme and
+Francis wyffels (Zenodo, 2024), licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I
+used the resized version (512×256 pixels, 309 MB). Boxer shorts aren't used, because not all of them are
+labelled.</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th></th>
+<th>Towels</th>
+<th>Shorts</th>
+<th>T-shirts</th>
+<th>Places</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Training photos</strong></td>
+<td>210</td>
+<td>104</td>
+<td>210</td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong>Test photos</strong></td>
+<td>400</td>
+<td>180</td>
+<td>400</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The download doesn't match the authors' table.</strong> Their table lists 112 shorts training photos, but the ZIP
+file has 104. It matches Zenodo's MD5 code and contains every photo its label files name, so it isn't
+damaged. Nobody knows why the 8 photos are missing. I added a dated note to the PRD before changing the
+code, and used the 104.</li>
+<li><strong>Test items and places are new.</strong> The authors say the training and test photos have different items and
+places. The place numbers in the file paths overlap (1 to 6 for training and 2 to 9 for testing), and I
+haven't checked the authors' statement myself.</li>
+<li><strong>One person labelled the dataset.</strong> The authors don't report any checks of the labels. Some of the error
+below may come from labelling.</li>
+<li><strong>Names can depend on how an item is placed.</strong> For example, the first towel corner is the one closest to the
+top-left of the item's box, so a small turn can change the names without moving a point. Every method could
+use whichever valid naming fitted the labels best (8 options for towels, 2 for shorts and T-shirts). This
+rule was set in advance.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I did</h2>
+<ul>
+<li><strong>Set the rules first.</strong> I committed the <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/19-apparel-keypoints/PRD.md">PRD</a> before writing any code or downloading the data. The
+code was committed before it ran. I approved each set of checks and the scored run separately.</li>
+<li><strong>Checked the code before training on real photos.</strong> It got all 54 examples worked out by hand right. After
+training on made-up towels, the model found 100% of the points on new ones, and 10% when the training labels
+were shuffled. After random changes to training photos, each point stayed within 0.08 pixels of the same
+point drawn in the photo.</li>
+<li><strong>Compared three methods:</strong>
+<ul>
+<li><strong>Average shape:</strong> each key point's average position within the item's box.</li>
+<li><strong>Closest outline:</strong> copies the key points of the training item whose outline is most like the test
+item's. Both simple methods were given each test item's labelled box or outline. <strong>The model wasn't,</strong>
+which made test 1 harder for it.</li>
+<li><strong>Small model:</strong> a U-Net with a ResNet-18 encoder, trained on all three types of clothes together. It makes
+a heatmap for each key point. Its confidence is the lowest of the highest heatmap values.</li>
+</ul>
+</li>
+<li><strong>Chose the number of epochs using only the training photos,</strong> holding out two whole places at a time. The
+authors' own validation photos come from the same places as their training photos, so I didn't use them for
+this.</li>
+<li><strong>Scored the test photos once.</strong> Intervals come from 2,000 resamples of whole test places. With only eight
+places, they're rough.</li>
+</ul>
+<p>It took three checks to get there:</p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Check</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Stopped before any training on real photos, because the ZIP has 104 shorts training photos and the authors' table says 112. I decided to use the 104.</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>All other checks passed, but the best number of epochs was <strong>120</strong>, the highest option. The plan says to stop when this happens.</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>I added 160, 240 and 320 epochs once, in a dated PRD note, <strong>after seeing check 2's hit rates and before any test predictions.</strong> <strong>240</strong> was best, so the final models were trained.</td>
+</tr>
+</tbody>
+</table></div>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Results</h2>
+<h3>1. The model only just beat copying the closest outline</h3>
+<p><img src="../assets/img/casebook-apparel-keypoints-hits.png" alt="Key points found in the test photos" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Hit rate</th>
+<th>Towels</th>
+<th>Shorts</th>
+<th>T-shirts</th>
+<th>All (each type counts equally)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Average shape</td>
+<td>1.4%</td>
+<td>2.3%</td>
+<td>0.1%</td>
+<td>1.3%</td>
+</tr>
+<tr>
+<td>Closest outline</td>
+<td><strong>84.5%</strong></td>
+<td>62.0%</td>
+<td>68.0%</td>
+<td>71.5%</td>
+</tr>
+<tr>
+<td>Small model</td>
+<td>80.9%</td>
+<td><strong>62.4%</strong></td>
+<td><strong>79.7%</strong></td>
+<td><strong>74.3%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>The model was clearly better only on T-shirts.</strong> Copying the closest outline did better on towels, and
+the two methods tied on shorts.</li>
+<li><strong>By place, the model's hit rate ranged from 49.6% to 87.4%.</strong> It was higher than the closest outline's in 4
+of 8 places. In one more place, it was less than 0.1 points lower.</li>
+<li><strong>The naming rule mattered.</strong> If key point names had to match the labels exactly, the model's hit rate
+would be 72.4% and the closest outline's only 39.2%. The outline method mirrors training outlines, which
+swaps left and right. The test used the rule set in advance.</li>
+</ul>
+<h3>2. The measurements weren't close enough</h3>
+<p><img src="../assets/img/casebook-apparel-keypoints-measurements.png" alt="Measurements within 5% of the labelled distance" loading="lazy" /></p>
+<div class="table-wrap"><table class="res-table">
+<thead>
+<tr>
+<th>Small model vs closest outline</th>
+<th>Towels</th>
+<th>Shorts</th>
+<th>T-shirts</th>
+<th>All</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Within 5%</td>
+<td>70.2% vs 68.4%</td>
+<td>48.5% vs 38.7%</td>
+<td>59.2% vs 35.0%</td>
+<td><strong>59.3%</strong> vs 47.3%</td>
+</tr>
+<tr>
+<td>Within 10%</td>
+<td>73.7% vs <strong>88.6%</strong></td>
+<td>54.3% vs <strong>65.7%</strong></td>
+<td><strong>70.4%</strong> vs 59.3%</td>
+<td>66.1% vs <strong>71.2%</strong></td>
+</tr>
+<tr>
+<td>Median error</td>
+<td><strong>1.1%</strong> vs 3.1%</td>
+<td><strong>6.0%</strong> vs 6.9%</td>
+<td><strong>3.3%</strong> vs 7.7%</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The model was more often within 5%, but <strong>for towels and shorts, more of its measurements were more than 10%
+off.</strong> I haven't checked why. At least 70% of its measurements were within 5% in only 2 of the 8 places.</p>
+<h3>3. Low confidence did find photos that need checking</h3>
+<p>A photo needs attention if at least one measurement is more than 10% off. <strong>That was 593 of the 980 test
+photos (61%):</strong> 184 of 400 towels, 133 of 180 shorts and 276 of 400 T-shirts. Using low confidence to find
+them gave an <strong>AUC of 0.853</strong> (0.819 to 0.882). No cut-off was chosen. Choosing one would need new photos to
+test it on.</p>
+<h3>How the photos are split changes the hit rate</h3>
+<p><img src="../assets/img/casebook-apparel-keypoints-splits.png" alt="The model's hit rate on different photos" loading="lazy" /></p>
+<p>The hit rate was <strong>89.1%</strong> on the authors' random validation split, <strong>81.6%</strong> on held-out training places and
+<strong>74.3%</strong> on the test photos. A random split lets the same item and place appear in training and validation,
+which could make results look better. <strong>But these models were trained on different numbers of photos</strong> (419,
+298 to 375, and 524), so this doesn't show how much of the drop comes from the split. 81.6% is also the best
+of nine options, so it's likely to be a little too high.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Examples, including mistakes</h2>
+<p><img src="../assets/img/casebook-apparel-keypoints-examples.png" alt="Random examples of labelled and predicted key points" loading="lazy" /></p>
+<p>These are two test photos for each type of clothes, <strong>picked at random (seed 42), not chosen by hand.</strong> Lines
+join each visible labelled point to the predicted point matched with it, and short lines are hidden under the
+markers. Hidden points aren't shown. Before using them, I looked for people,
+screens, documents and other personal details, and found none. Some items have printed slogans or
+organisation logos, including one from Ghent University, where the dataset's authors work. Photos: Lips, De
+Gusseme and wyffels (2024), <a href="https://doi.org/10.5281/zenodo.10875542">DOI 10.5281/zenodo.10875542</a>,
+<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Labelled and predicted points were added.</p>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What I got wrong</h2>
+<ul>
+<li><strong>My first ordering check couldn't fail.</strong> As first written, any valid naming would pass. I fixed the rule
+in a dated PRD note before writing any code: at least 90% of training photos must have exactly the same
+order as the label file. 97.7% did.</li>
+<li><strong>I expected 112 shorts training photos,</strong> from the authors' table. The ZIP has 104, so the first check
+stopped.</li>
+<li><strong>My range of epochs was too short.</strong> 120, the highest option, was best in check 2, so I extended the range
+once. It's possible that this choice was influenced by what I had seen.</li>
+<li><strong>Results weren't exactly repeatable.</strong> Checks 2 and 3 gave the same hit rates up to 80 epochs, but differed
+by 0.4 points at 120. The PRD said graphics cards can do this. I haven't tested the cause.</li>
+</ul>
+    </section>
+
+    <section class="cs-sec">
+      <h2>Decision</h2>
+<ol>
+<li><strong>Don't claim that the model finds key points better than these simple methods.</strong> It was 2.8 points
+ahead, and the minimum was 10.</li>
+<li><strong>Don't use it to measure clothes.</strong> Only 59% of measurements were within 5%.</li>
+<li><strong>Low confidence is worth using to choose photos for a person to check,</strong> but a cut-off would need to be
+chosen and tested on new photos.</li>
+<li><strong>Before trying again,</strong> photograph items with a fixed camera and a scale, measure them by hand, and test
+in places and on items that weren't used in training.</li>
+</ol>
+    </section>
+
+    <section class="cs-sec">
+      <h2>What this can't show</h2>
+<ul>
+<li><strong>Accuracy in centimetres,</strong> or whether it meets a manufacturer's limits. Distances in pixels aren't real
+lengths, and the photos may be stretched or taken at an angle.</li>
+<li><strong>Whether the labels are right.</strong> Nobody checked them for this project.</li>
+<li><strong>How it would work in a factory,</strong> with other clothes, cameras or lighting, or with more than one item in a
+photo.</li>
+<li><strong>How it handles hidden points,</strong> because they aren't scored.</li>
+<li><strong>How it would do with many more items.</strong> There are only 20 test towels, 20 T-shirts and 9 shorts.</li>
+<li><strong>Whether other models or more data would do better.</strong> The final model was trained once, with one setup and
+one random seed.</li>
+<li><strong>Which side is the item's own left or right.</strong> The dataset's names depend on where the item is in the
+photo.</li>
+</ul>
+    </section>
+
+    <p class="cs-note">The commands for running this project are in its <a href="https://github.com/AKSHAYKUMARDHAR/Data-Science-Casebook/blob/main/projects/19-apparel-keypoints/README.md">README</a>. Check
+    the dataset's terms first.</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Akshay Dhar</span>
+      <a href="../index.html">Back to portfolio</a>
+    </div>
+  </footer>
+  <script src="../assets/js/page.js"></script>
+</body>
+</html>
